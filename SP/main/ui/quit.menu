@@ -1,0 +1,80 @@
+// Quit confirmation popup, opened from the main menu.
+// YES quits straight away (the original opened the credits screen first).
+
+#include "ui/menudef.h"
+
+{
+	menuDef {
+		name "quit_popmenu"
+		visible 0
+		fullscreen 0
+		rect 204 160 235 135
+		focusColor 1 .75 0 1
+		style 1
+		border 1
+		popup
+		onESC { close quit_popmenu ; open main }
+
+		itemDef {
+			name panel
+			rect 0 2 235 135
+			style WINDOW_STYLE_FILLED
+			border 1
+			bordercolor .5 .5 .5 .5
+			backcolor 0 0 0 .25
+			visible 1
+			decoration
+		}
+
+		itemDef {
+			name titlebar
+			rect 2 4 231 20
+			style WINDOW_STYLE_FILLED
+			border 1
+			bordercolor .1 .1 .1 .2
+			backcolor .3 .5 .2 .25
+			visible 1
+			decoration
+		}
+
+		itemDef {
+			name confirm
+			text "Chickening out already?"
+			rect 116 20 110 20
+			textscale .25
+			textstyle 3
+			textalign 1
+			forecolor 1 1 1 1
+			visible 1
+			decoration
+		}
+
+		itemDef {
+			name yes
+			type ITEM_TYPE_BUTTON
+			text "YES"
+			rect 52 60 36 16
+			textscale .3
+			textalign 1
+			textalignx 18
+			textaligny 16
+			forecolor 1 1 1 1
+			visible 1
+			action { play "sound/misc/nomenu.wav" ; uiScript quit }
+		}
+
+		itemDef {
+			name no
+			type ITEM_TYPE_BUTTON
+			text "NO"
+			rect 149 60 26 16
+			textscale .3
+			textalign 1
+			textalignx 13
+			textaligny 16
+			forecolor 1 1 1 1
+			visible 1
+			action { play "sound/misc/nomenu.wav" ; close quit_popmenu ; open main }
+		}
+	}
+}

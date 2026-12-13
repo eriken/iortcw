@@ -4542,9 +4542,6 @@ static void UI_RunMenuScript( char **args ) {
 //			trap_Cmd_ExecuteText( EXEC_APPEND, "exec default.cfg\n");
 //			trap_Cmd_ExecuteText( EXEC_APPEND, "cvar_restart\n");
 //			Controls_SetDefaults();
-#ifdef CINEMATICS_INTRO
-//			trap_Cvar_Set("com_introPlayed", "1" );
-#endif
 //			trap_Cmd_ExecuteText( EXEC_APPEND, "vid_restart\n" );
 
 // from MP 11/12/01
@@ -4555,9 +4552,6 @@ static void UI_RunMenuScript( char **args ) {
 			// the hard-coded g_bindings table, which does not match it and would
 			// be written back over the default.cfg binds by Controls_SetConfig.
 			Controls_GetConfig();
-#ifdef CINEMATICS_INTRO
-			trap_Cvar_Set( "com_introPlayed", "1" );
-#endif
 			trap_Cmd_ExecuteText( EXEC_APPEND, "vid_restart\n" );
 // end from MP
 		} else if ( Q_stricmp( name, "getCDKey" ) == 0 ) {
