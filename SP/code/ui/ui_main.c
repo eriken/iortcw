@@ -4676,7 +4676,10 @@ static void UI_RunMenuScript( char **args ) {
 			trap_Cmd_ExecuteText( EXEC_NOW, "exec default.cfg\n" );
 			trap_Cmd_ExecuteText( EXEC_NOW, "exec language.cfg\n" );       // NERVE - SMF
 			trap_Cmd_ExecuteText( EXEC_NOW, "setRecommended\n" );     // NERVE - SMF
-			Controls_SetDefaults();
+			// Take the defaults from default.cfg (just exec'd above) instead of
+			// the hard-coded g_bindings table, which does not match it and would
+			// be written back over the default.cfg binds by Controls_SetConfig.
+			Controls_GetConfig();
 #ifdef CINEMATICS_INTRO
 			trap_Cvar_Set( "com_introPlayed", "1" );
 #endif
