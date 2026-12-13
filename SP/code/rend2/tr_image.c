@@ -1728,17 +1728,9 @@ static GLenum RawImage_GetFormat(const byte *data, int numPixels, GLenum picForm
 			{
 				internalFormat = GL_COMPRESSED_RGBA_S3TC_DXT5_EXT;
 			}
-			else if ( r_texturebits->integer == 16 )
-			{
-				internalFormat = GL_RGBA4;
-			}
-			else if ( r_texturebits->integer == 32 )
-			{
-				internalFormat = GL_RGBA8;
-			}
 			else
 			{
-				internalFormat = GL_RGBA;
+				internalFormat = GL_RGBA8;
 			}
 		}
 		else
@@ -1755,17 +1747,9 @@ static GLenum RawImage_GetFormat(const byte *data, int numPixels, GLenum picForm
 			{
 				internalFormat = GL_COMPRESSED_RGBA_S3TC_DXT5_EXT;
 			}
-			else if (r_texturebits->integer == 16)
-			{
-				internalFormat = GL_RGB5;
-			}
-			else if (r_texturebits->integer == 32)
-			{
-				internalFormat = GL_RGB8;
-			}
 			else
 			{
-				internalFormat = GL_RGB;
+				internalFormat = GL_RGB8;
 			}
 		}
 	}
@@ -1790,10 +1774,7 @@ static GLenum RawImage_GetFormat(const byte *data, int numPixels, GLenum picForm
 		{
 			if(0 && r_greyscale->integer)
 			{
-				if(r_texturebits->integer == 16 || r_texturebits->integer == 32)
-					internalFormat = GL_LUMINANCE8;
-				else
-					internalFormat = GL_LUMINANCE;
+				internalFormat = GL_LUMINANCE8;
 			}
 			else
 			{
@@ -1809,17 +1790,9 @@ static GLenum RawImage_GetFormat(const byte *data, int numPixels, GLenum picForm
 				{
 					internalFormat = GL_RGB4_S3TC;
 				}
-				else if ( r_texturebits->integer == 16 )
-				{
-					internalFormat = GL_RGB5;
-				}
-				else if ( r_texturebits->integer == 32 )
-				{
-					internalFormat = GL_RGB8;
-				}
 				else
 				{
-					internalFormat = GL_RGB;
+					internalFormat = GL_RGB8;
 				}
 			}
 		}
@@ -1827,10 +1800,7 @@ static GLenum RawImage_GetFormat(const byte *data, int numPixels, GLenum picForm
 		{
 			if(0 && r_greyscale->integer)
 			{
-				if(r_texturebits->integer == 16 || r_texturebits->integer == 32)
-					internalFormat = GL_LUMINANCE8_ALPHA8;
-				else
-					internalFormat = GL_LUMINANCE_ALPHA;
+				internalFormat = GL_LUMINANCE8_ALPHA8;
 			}
 			else
 			{
@@ -1842,17 +1812,9 @@ static GLenum RawImage_GetFormat(const byte *data, int numPixels, GLenum picForm
 				{
 					internalFormat = GL_COMPRESSED_RGBA_S3TC_DXT5_EXT;
 				}
-				else if ( r_texturebits->integer == 16 )
-				{
-					internalFormat = GL_RGBA4;
-				}
-				else if ( r_texturebits->integer == 32 )
-				{
-					internalFormat = GL_RGBA8;
-				}
 				else
 				{
-					internalFormat = GL_RGBA;
+					internalFormat = GL_RGBA8;
 				}
 			}
 		}
@@ -2376,21 +2338,6 @@ void R_LoadImage( const char *name, byte **pic, int *width, int *height, GLenum 
 	Q_strncpyz( localName, name, MAX_QPATH );
 
 	ext = COM_GetExtension( localName );
-
-	// If compressed textures are enabled, try loading a DDS first, it'll load fastest
-	if (r_ext_compressed_textures->integer)
-	{
-		char ddsName[MAX_QPATH];
-
-		COM_StripExtension(name, ddsName, MAX_QPATH);
-		Q_strcat(ddsName, MAX_QPATH, ".dds");
-
-		R_LoadDDS(ddsName, pic, width, height, picFormat, numMips);
-
-		// If loaded, we're done.
-		if (*pic)
-			return;
-	}
 
 	if( *ext )
 	{

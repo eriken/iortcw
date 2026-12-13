@@ -915,11 +915,10 @@ static void Upload32(   unsigned *data,
 			if(r_greyscale->integer)
 			{
 #ifndef USE_OPENGLES
-				if(r_texturebits->integer == 16 || r_texturebits->integer == 32)
-					internalFormat = GL_LUMINANCE8;
-				else
+				internalFormat = GL_LUMINANCE8;
+#else
+				internalFormat = GL_LUMINANCE;
 #endif
-					internalFormat = GL_LUMINANCE;
 			}
 			else
 			{
@@ -935,19 +934,12 @@ static void Upload32(   unsigned *data,
 				}
 				else
 #endif
-				if ( r_texturebits->integer == 16 )
 				{
-					internalFormat = GL_RGB5;
-				}
 #ifndef USE_OPENGLES
-				else if ( r_texturebits->integer == 32 )
-				{
 					internalFormat = GL_RGB8;
-				}
-#endif
-				else
-				{
+#else
 					internalFormat = GL_RGB;
+#endif
 				}
 			}
 		}
@@ -957,11 +949,10 @@ static void Upload32(   unsigned *data,
 			if(r_greyscale->integer)
 			{
 #ifndef USE_OPENGLES
-				if(r_texturebits->integer == 16 || r_texturebits->integer == 32)
-					internalFormat = GL_LUMINANCE8_ALPHA8;
-				else
+				internalFormat = GL_LUMINANCE8_ALPHA8;
+#else
+				internalFormat = GL_LUMINANCE_ALPHA;
 #endif
-					internalFormat = GL_LUMINANCE_ALPHA;
 			}
 			else
 			{
@@ -973,19 +964,12 @@ static void Upload32(   unsigned *data,
 				}
 				else
 #endif
-				if ( r_texturebits->integer == 16 )
 				{
-					internalFormat = GL_RGBA4;
-				}
 #ifndef USE_OPENGLES
-				else if ( r_texturebits->integer == 32 )
-				{
 					internalFormat = GL_RGBA8;
-				}
-#endif
-				else
-				{
+#else
 					internalFormat = GL_RGBA;
+#endif
 				}
 			}
 		}
@@ -1175,12 +1159,6 @@ image_t *R_CreateImageExt( const char *name, byte *pic, int width, int height, i
 		noCompress = qtrue;
 	}
 	if ( !noCompress && strstr( name, "weapons" ) ) {    // don't compress view weapon skins
-		noCompress = qtrue;
-	}
-	// RF, if the shader hasn't specifically asked for it, don't allow compression
-	if ( r_ext_compressed_textures->integer == 2 && ( tr.allowCompress != qtrue ) ) {
-		noCompress = qtrue;
-	} else if ( r_ext_compressed_textures->integer == 1 && ( tr.allowCompress < 0 ) )     {
 		noCompress = qtrue;
 	}
 

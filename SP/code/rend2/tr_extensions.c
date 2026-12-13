@@ -195,39 +195,8 @@ void GLimp_InitExtraExtensions(void)
 
 	glRefConfig.textureCompression = TCR_NONE;
 
-	// GL_ARB_texture_compression_rgtc
-	extension = "GL_ARB_texture_compression_rgtc";
-	if (SDL_GL_ExtensionSupported(extension))
-	{
-		qboolean useRgtc = r_ext_compressed_textures->integer >= 1;
-
-		if (useRgtc)
-			glRefConfig.textureCompression |= TCR_RGTC;
-
-		ri.Printf(PRINT_ALL, result[useRgtc], extension);
-	}
-	else
-	{
-		ri.Printf(PRINT_ALL, result[2], extension);
-	}
-
-	glRefConfig.swizzleNormalmap = r_ext_compressed_textures->integer && !(glRefConfig.textureCompression & TCR_RGTC);
-
-	// GL_ARB_texture_compression_bptc
-	extension = "GL_ARB_texture_compression_bptc";
-	if (SDL_GL_ExtensionSupported(extension))
-	{
-		qboolean useBptc = r_ext_compressed_textures->integer >= 2;
-
-		if (useBptc)
-			glRefConfig.textureCompression |= TCR_BPTC;
-
-		ri.Printf(PRINT_ALL, result[useBptc], extension);
-	}
-	else
-	{
-		ri.Printf(PRINT_ALL, result[2], extension);
-	}
+	// Textures are never compressed: it only lowers their quality.
+	glRefConfig.swizzleNormalmap = qfalse;
 
 	// GL_EXT_direct_state_access
 	extension = "GL_EXT_direct_state_access";

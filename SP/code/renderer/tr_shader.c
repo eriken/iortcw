@@ -563,7 +563,7 @@ static qboolean ParseStage( shaderStage_t *stage, char **text ) {
 				continue;
 			}
 		} else if ( !Q_stricmp( token, "mapcomp" ) )    { // only use this texture if compression is enabled
-			if ( glConfig.textureCompression && r_ext_compressed_textures->integer ) {
+			if ( qfalse /* texture compression is never used */ ) {
 				token = "map";   // use this map
 			} else {
 				COM_ParseExt( text, qfalse );   // ignore the map
@@ -577,7 +577,7 @@ static qboolean ParseStage( shaderStage_t *stage, char **text ) {
 				continue;
 			}
 		} else if ( !Q_stricmp( token, "animmapcomp" ) )    { // only use this texture if compression is enabled
-			if ( glConfig.textureCompression && r_ext_compressed_textures->integer ) {
+			if ( qfalse /* texture compression is never used */ ) {
 				token = "animmap";   // use this map
 			} else {
 				while ( token[0] )
@@ -2455,10 +2455,6 @@ static shader_t *FinishShader( void ) {
 	// determine which stage iterator function is appropriate
 	ComputeStageIteratorFunc();
 
-	// RF default back to no compression for next shader
-	if ( r_ext_compressed_textures->integer == 2 ) {
-		tr.allowCompress = qfalse;
-	}
 
 	return GeneratePermanentShader();
 }

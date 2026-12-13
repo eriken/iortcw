@@ -90,7 +90,6 @@ cvar_t  *sv_paused;
 cvar_t  *cl_packetdelay;
 cvar_t  *sv_packetdelay;
 cvar_t  *com_cameraMode;
-cvar_t  *com_recommendedSet;
 cvar_t	*com_ansiColor;
 cvar_t	*com_unfocused;
 cvar_t	*com_maxfpsUnfocused;
@@ -2165,48 +2164,6 @@ static void Com_DetectAltivec(void)
 	}
 }
 
-void Com_SetRecommended( qboolean vidrestart ) {
-	cvar_t *cv;
-	qboolean goodVideo;
-	qboolean goodCPU;
-	qboolean lowMemory;
-	// will use this for recommended settings as well.. do i outside the lower check so it gets done even with command line stuff
-	cv = Cvar_Get( "r_highQualityVideo", "1", CVAR_ARCHIVE );
-	goodVideo = ( cv && cv->integer );
-	goodCPU = Sys_GetHighQualityCPU();
-	lowMemory = Sys_LowPhysicalMemory();
-
-	if ( goodVideo && goodCPU ) {
-		Com_Printf( "Found high quality video and CPU\n" );
-		Cbuf_AddText( "exec highVidhighCPU.cfg\n" );
-	} else if ( goodVideo && !goodCPU ) {
-		Cbuf_AddText( "exec highVidlowCPU.cfg\n" );
-		Com_Printf( "Found high quality video and low quality CPU\n" );
-	} else if ( !goodVideo && goodCPU ) {
-		Cbuf_AddText( "exec lowVidhighCPU.cfg\n" );
-		Com_Printf( "Found low quality video and high quality CPU\n" );
-	} else {
-		Cbuf_AddText( "exec lowVidlowCPU.cfg\n" );
-		Com_Printf( "Found low quality video and low quality CPU\n" );
-	}
-
-// (SA) set the cvar so the menu will reflect this on first run
-	Cvar_Set( "ui_glCustom", "999" );   // 'recommended'
-
-
-	if ( lowMemory ) {
-		Com_Printf( "Found minimum memory requirement\n" );
-		Cvar_Set( "s_khz", "11" );
-		if ( !goodVideo ) {
-			Cvar_Set( "r_lowMemTextureSize", "256" );
-			Cvar_Set( "r_lowMemTextureThreshold", "40.0" );
-		}
-	}
-	if ( vidrestart ) {
-		Cbuf_AddText( "vid_restart\n" );
-	}
-}
-
 /*
 =================
 Com_DetectSSE
@@ -2395,7 +2352,6 @@ void Com_Init( char *commandLine ) {
 #ifdef CINEMATICS_INTRO
 	com_introPlayed = Cvar_Get( "com_introplayed", "0", CVAR_ARCHIVE );
 #endif
-	com_recommendedSet = Cvar_Get( "com_recommendedSet", "0", CVAR_ARCHIVE );
 
 	Cvar_Get( "savegame_loading", "0", CVAR_ROM );
 
@@ -2463,10 +2419,6 @@ void Com_Init( char *commandLine ) {
 
 	CL_StartHunkUsers( qfalse );
 
-	if ( !com_recommendedSet->integer ) {
-		Com_SetRecommended( qtrue );
-		Cvar_Set( "com_recommendedSet", "1" );
-	}
 
 	com_fullyInitialized = qtrue;
 

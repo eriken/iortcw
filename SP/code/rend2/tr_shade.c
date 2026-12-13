@@ -1837,11 +1837,6 @@ void RB_StageIteratorGeneric( void )
 		GLimp_LogComment( va("--- RB_StageIteratorGeneric( %s ) ---\n", tess.shader->name) );
 	}
 
-	if ( qglPNTrianglesiATI && tess.ATI_tess ) {
-		// RF< so we can send the normals as an array
-		//qglEnableClientState( GL_NORMAL_ARRAY );
-		qglEnable( GL_PN_TRIANGLES_ATI ); // ATI PN-Triangles extension
-	}
 
 	//
 	// set face culling appropriately
@@ -1990,12 +1985,6 @@ void RB_StageIteratorGeneric( void )
 	if ( input->shader->polygonOffset )
 	{
 		qglDisable( GL_POLYGON_OFFSET_FILL );
-	}
-
-	// turn truform back off
-	if ( qglPNTrianglesiATI && tess.ATI_tess ) {
-		qglDisable( GL_PN_TRIANGLES_ATI );    // ATI PN-Triangles extension
-		//qglDisableClientState( GL_NORMAL_ARRAY );
 	}
 
 }

@@ -92,11 +92,6 @@ typedef void (APIENTRYP PFNGLPNTRIANGLESIATIPROC)(GLenum pname, GLint param);
 typedef void (APIENTRYP PFNGLPNTRIANGLESFATIPROC)(GLenum pname, GLfloat param);
 #endif
 
-//----(SA)	added
-extern void (APIENTRYP qglPNTrianglesiATI)(GLenum pname, GLint param);
-extern void (APIENTRYP qglPNTrianglesfATI)(GLenum pname, GLfloat param);
-//----(SA)	end
-
 // for NV fog distance
 #ifndef GL_NV_fog_distance
 #define GL_FOG_DISTANCE_MODE_NV           0x855A

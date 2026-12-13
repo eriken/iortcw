@@ -1,0 +1,23 @@
+// System panel opened from the in-game (ESC) menu.
+// The panel contents are shared with the main menu: see ui/system.h.
+
+#include "ui/menudef.h"
+
+{
+	menuDef {
+		name "ingame_system"
+		visible 0
+		fullscreen 0
+		outOfBoundsClick	// a click outside the panel closes it
+		rect 100 125 443 340
+		focusColor 1 .75 0 1
+		style 1
+		border 1
+
+		onOpen { hide grpSystem ; show graphics ; show graphics_apply }
+
+#define SYS_VID_POPUP in_vid_restart_popmenu
+#define SYS_SND_POPUP in_snd_restart_popmenu
+#include "ui/system.h"
+	}
+}

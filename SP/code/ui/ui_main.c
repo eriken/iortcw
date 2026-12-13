@@ -4430,21 +4430,6 @@ static void UI_Update( const char *name ) {
 		}
 	} else if ( Q_stricmp( name, "ui_GetName" ) == 0 ) {
 		trap_Cvar_Set( "ui_Name", UI_Cvar_VariableString( "name" ) );
-	} else if ( Q_stricmp( name, "r_colorbits" ) == 0 ) {
-		switch ( val ) {
-		case 0:
-			trap_Cvar_SetValue( "r_depthbits", 0 );
-			trap_Cvar_SetValue( "r_stencilbits", 0 );
-			break;
-		case 16:
-			trap_Cvar_SetValue( "r_depthbits", 16 );
-			trap_Cvar_SetValue( "r_stencilbits", 0 );
-			break;
-		case 32:
-			trap_Cvar_SetValue( "r_depthbits", 24 );
-			trap_Cvar_SetValue( "r_stencilbits", 8 );
-			break;
-		}
 	} else if ( Q_stricmp( name, "r_lodbias" ) == 0 ) {
 		switch ( val ) {
 		case 0:
@@ -4455,115 +4440,6 @@ static void UI_Update( const char *name ) {
 			break;
 		case 2:
 			trap_Cvar_SetValue( "r_subdivisions", 20 );
-			break;
-		}
-	} else if ( Q_stricmp( name, "ui_glCustom" ) == 0 ) {
-		switch ( val ) {
-		case 0:     // high quality
-			trap_Cvar_SetValue( "r_subdivisions", 4 );
-			trap_Cvar_SetValue( "r_vertexlight", 0 );
-			trap_Cvar_SetValue( "r_lodbias", 0 );
-			trap_Cvar_SetValue( "r_colorbits", 32 );
-			trap_Cvar_SetValue( "r_depthbits", 24 );
-			trap_Cvar_SetValue( "r_stencilbits", 8 );
-			trap_Cvar_SetValue( "r_picmip", 0 );
-			trap_Cvar_SetValue( "r_picmip2", 0 );
-			trap_Cvar_SetValue( "r_texturebits", 32 );
-			trap_Cvar_SetValue( "r_fastSky", 0 );
-			trap_Cvar_SetValue( "r_dynamiclight", 1 );
-			trap_Cvar_SetValue( "r_inGameVideo", 1 );
-			trap_Cvar_SetValue( "cg_shadows", 1 );
-			trap_Cvar_SetValue( "cg_brassTime", 2500 );
-			trap_Cvar_Set( "r_texturemode", "GL_LINEAR_MIPMAP_LINEAR" );
-			trap_Cvar_SetValue( "r_ext_compressed_textures", 0 );
-			trap_Cvar_SetValue( "r_overBrightBits", 0 );
-			trap_Cvar_Set( "cl_renderer", "rend2" );
-			trap_Cvar_SetValue( "r_hdr", 1 );
-			trap_Cvar_SetValue( "r_postProcess", 1 );
-			trap_Cvar_SetValue( "r_toneMap", 1 );
-			trap_Cvar_SetValue( "r_autoExposure", 1 );
-			trap_Cvar_SetValue( "r_normalMapping", 1 );
-			trap_Cvar_SetValue( "r_specularMapping", 1 );
-			trap_Cvar_SetValue( "r_deluxeMapping", 1 );
-			trap_Cvar_SetValue( "r_forceSun", 1 );
-			trap_Cvar_SetValue( "r_drawSunRays", 1 );
-			trap_Cvar_SetValue( "r_sunShadows", 1 );
-			trap_Cvar_SetValue( "r_shadowFilter", 1 );
-#ifdef USE_BLOOM
-			trap_Cvar_SetValue( "r_bloom", 1 );
-#endif
-			break;
-		case 1:     // normal
-			trap_Cvar_SetValue( "r_subdivisions", 4 );
-			trap_Cvar_SetValue( "r_vertexlight", 0 );
-			trap_Cvar_SetValue( "r_lodbias", 0 );
-			trap_Cvar_SetValue( "r_colorbits", 0 );
-			trap_Cvar_SetValue( "r_depthbits", 0 );
-			trap_Cvar_SetValue( "r_stencilbits", 0 );
-			trap_Cvar_SetValue( "r_picmip", 0 );
-			trap_Cvar_SetValue( "r_picmip2", 1 );
-			trap_Cvar_SetValue( "r_texturebits", 0 );
-			trap_Cvar_SetValue( "r_fastSky", 0 );
-			trap_Cvar_SetValue( "r_dynamiclight", 1 );
-			trap_Cvar_SetValue( "r_inGameVideo", 1 );
-			trap_Cvar_SetValue( "cg_shadows", 1 );
-			trap_Cvar_SetValue( "cg_brassTime", 2500 );
-			trap_Cvar_Set( "r_texturemode", "GL_LINEAR_MIPMAP_LINEAR" );
-			trap_Cvar_SetValue( "r_ext_compressed_textures", 0 );
-			trap_Cvar_SetValue( "r_overBrightBits", 0 );
-			trap_Cvar_Set( "cl_renderer", "opengl1" );
-#ifdef USE_BLOOM
-			trap_Cvar_SetValue( "r_bloom", 1 );
-#endif
-			break;
-		case 2:     // fast
-			trap_Cvar_SetValue( "r_subdivisions", 12 );
-			trap_Cvar_SetValue( "r_vertexlight", 0 );
-			trap_Cvar_SetValue( "r_lodbias", 1 );
-			trap_Cvar_SetValue( "r_colorbits", 0 );
-			trap_Cvar_SetValue( "r_depthbits", 0 );
-			trap_Cvar_SetValue( "r_stencilbits", 0 );
-			trap_Cvar_SetValue( "r_picmip", 1 );
-			trap_Cvar_SetValue( "r_picmip2", 2 );
-			trap_Cvar_SetValue( "r_texturebits", 0 );
-			trap_Cvar_SetValue( "cg_shadows", 0 );
-			trap_Cvar_SetValue( "r_fastSky", 1 );
-			trap_Cvar_SetValue( "r_dynamiclight", 0 );
-			trap_Cvar_SetValue( "r_inGameVideo", 0 );
-			trap_Cvar_SetValue( "cg_brassTime", 0 );
-			trap_Cvar_Set( "r_texturemode", "GL_LINEAR_MIPMAP_NEAREST" );
-			trap_Cvar_SetValue( "r_ext_compressed_textures", 1 );
-			trap_Cvar_SetValue( "r_overBrightBits", 0 );
-			trap_Cvar_Set( "cl_renderer", "opengl1" );
-#ifdef USE_BLOOM
-			trap_Cvar_SetValue( "r_bloom", 0 );
-#endif
-			break;
-		case 3:     // fastest
-			trap_Cvar_SetValue( "r_subdivisions", 20 );
-			trap_Cvar_SetValue( "r_vertexlight", 1 );
-			trap_Cvar_SetValue( "r_lodbias", 2 );
-			trap_Cvar_SetValue( "r_colorbits", 0 );
-			trap_Cvar_SetValue( "r_depthbits", 0 );
-			trap_Cvar_SetValue( "r_stencilbits", 0 );
-			trap_Cvar_SetValue( "r_picmip", 2 );
-			trap_Cvar_SetValue( "r_picmip2", 3 );
-			trap_Cvar_SetValue( "r_texturebits", 0 );
-			trap_Cvar_SetValue( "cg_shadows", 0 );
-			trap_Cvar_SetValue( "cg_brassTime", 0 );
-			trap_Cvar_SetValue( "r_fastSky", 1 );
-			trap_Cvar_SetValue( "r_dynamiclight", 0 );
-			trap_Cvar_SetValue( "r_inGameVideo", 0 );
-			trap_Cvar_Set( "r_texturemode", "GL_LINEAR_MIPMAP_NEAREST" );
-			trap_Cvar_SetValue( "r_ext_compressed_textures", 1 );
-			trap_Cvar_SetValue( "r_overBrightBits", 0 );
-			trap_Cvar_Set( "cl_renderer", "opengl1" );
-#ifdef USE_BLOOM
-			trap_Cvar_SetValue( "r_bloom", 0 );
-#endif
-			break;
-
-		case 999:   // 999 is reserved for having set default values ("recommended")
 			break;
 		}
 	} else if ( Q_stricmp( name, "ui_mousePitch" ) == 0 ) {
@@ -4675,7 +4551,6 @@ static void UI_RunMenuScript( char **args ) {
 			trap_Cmd_ExecuteText( EXEC_NOW, "cvar_restart\n" );            // NERVE - SMF - changed order
 			trap_Cmd_ExecuteText( EXEC_NOW, "exec default.cfg\n" );
 			trap_Cmd_ExecuteText( EXEC_NOW, "exec language.cfg\n" );       // NERVE - SMF
-			trap_Cmd_ExecuteText( EXEC_NOW, "setRecommended\n" );     // NERVE - SMF
 			// Take the defaults from default.cfg (just exec'd above) instead of
 			// the hard-coded g_bindings table, which does not match it and would
 			// be written back over the default.cfg binds by Controls_SetConfig.
@@ -4683,7 +4558,6 @@ static void UI_RunMenuScript( char **args ) {
 #ifdef CINEMATICS_INTRO
 			trap_Cvar_Set( "com_introPlayed", "1" );
 #endif
-			trap_Cvar_Set( "com_recommendedSet", "1" );                   // NERVE - SMF
 			trap_Cmd_ExecuteText( EXEC_APPEND, "vid_restart\n" );
 // end from MP
 		} else if ( Q_stricmp( name, "getCDKey" ) == 0 ) {
@@ -5053,8 +4927,6 @@ static void UI_RunMenuScript( char **args ) {
 				Menus_CloseAll();
 			}
 			//#endif	// #ifdef MISSIONPACK
-		} else if ( Q_stricmp( name, "glCustom" ) == 0 ) {
-			trap_Cvar_Set( "ui_glCustom", "4" );
 		} else if ( Q_stricmp( name, "update" ) == 0 ) {
 			if ( String_Parse( args, &name2 ) ) {
 				UI_Update( name2 );
@@ -5142,8 +5014,6 @@ static void UI_RunMenuScript( char **args ) {
 		} else if ( Q_stricmp( name, "activateLimboChat" ) == 0 ) {
 			WM_ActivateLimboChat();
 			// -NERVE - SMF
-		} else if ( Q_stricmp( name, "setrecommended" ) == 0 ) {
-			trap_Cmd_ExecuteText( EXEC_APPEND, "setRecommended 1\n" );
 		} else {
 			Com_Printf( "unknown UI script %s\n", name );
 		}

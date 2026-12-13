@@ -3214,20 +3214,6 @@ void CL_MapRestart_f( void ) {
 
 /*
 ================
-CL_SetRecommended_f
-================
-*/
-void CL_SetRecommended_f( void ) {
-	if ( Cmd_Argc() > 1 ) {
-		Com_SetRecommended( qtrue );
-	} else {
-		Com_SetRecommended( qfalse );
-	}
-
-}
-
-/*
-================
 CL_RefPrintf
 
 DLL glue
@@ -3849,7 +3835,6 @@ void CL_Init( void ) {
 	// RF, prevent users from issuing a map_restart manually
 	Cmd_AddCommand( "map_restart", CL_MapRestart_f );
 
-	Cmd_AddCommand( "setRecommended", CL_SetRecommended_f );
 
 	CL_InitRef();
 
