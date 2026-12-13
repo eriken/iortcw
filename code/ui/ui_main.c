@@ -4925,13 +4925,6 @@ static void UI_RunMenuScript( char **args ) {
 			if ( String_Parse( args, &name2 ) ) {
 				UI_Update( name2 );
 			}
-			// NERVE - SMF
-//----(SA)	// start other .exe
-		} else if ( Q_stricmp( name, "startSingleplayer" ) == 0 ) {  // so it doesn't barf if it gets a mp menu
-			trap_Cmd_ExecuteText( EXEC_APPEND, "startMultiplayer\n" );
-		} else if ( Q_stricmp( name, "startMultiplayer" ) == 0 ) {
-			trap_Cmd_ExecuteText( EXEC_APPEND, "startMultiplayer\n" );
-//----(SA)
 		} else if ( Q_stricmp( name, "wm_showPickPlayer" ) == 0 ) {
 			Menus_CloseAll();
 			Menus_OpenByName( "wm_pickplayer" );
@@ -4951,58 +4944,6 @@ static void UI_RunMenuScript( char **args ) {
 				itemIndex = atoi( param2 );
 				WM_PickItem( selectType, itemIndex );
 			}
-		} else if ( Q_stricmp( name, "startMultiplayer" ) == 0 ) {
-			int team, playerType, weapon, pistol, item1, i;
-			const char *teamStr, *classStr, *weapStr;
-
-			Menus_CloseAll();
-
-			// get cvars
-			team = trap_Cvar_VariableValue( "mp_team" );
-			playerType = trap_Cvar_VariableValue( "mp_playerType" );
-			weapon = trap_Cvar_VariableValue( "mp_weapon" );
-			pistol = trap_Cvar_VariableValue( "mp_pistol" );
-			item1 = trap_Cvar_VariableValue( "mp_item1" );
-
-			// print center message
-			if ( team == 0 ) {
-				teamStr = "nazi";
-			} else if ( team == 1 ) {
-				teamStr = "allied";
-			} else {
-				teamStr = "spectator";
-			}
-
-			if ( playerType == 0 ) {
-				classStr = "soldier";
-			} else if ( playerType == 1 ) {
-				classStr = "medic";
-			} else if ( playerType == 2 ) {
-				classStr = "engineer";
-			} else {
-				classStr = "lieutenant";
-			}
-
-			weapStr = "";
-			for ( i = 0; weaponTypes[i].name; i++ ) {
-				if ( weaponTypes[i].value == weapon ) {
-					weapStr = weaponTypes[i].desc;
-				}
-			}
-
-			if ( team != 2 ) {
-				trap_Cmd_ExecuteText( EXEC_APPEND, va( "limbomessage %s %s %s\n", teamStr, classStr, weapStr ) );
-			}
-
-			// join team
-			if ( team == 0 ) {
-				trap_Cmd_ExecuteText( EXEC_APPEND, va( "team %s %i %i %i %i 1\n", "red", playerType, weapon, pistol, item1 ) );
-			} else if ( team == 1 ) {
-				trap_Cmd_ExecuteText( EXEC_APPEND, va( "team %s %i %i %i %i 1\n", "blue", playerType, weapon, pistol, item1 ) );
-			} else {
-				trap_Cmd_ExecuteText( EXEC_APPEND, va( "team %s %i %i %i %i 1\n", "s", playerType, weapon, pistol, item1 ) );
-			}
-
 		} else if ( Q_stricmp( name, "limboChat" ) == 0 ) {
 			WM_LimboChat();
 		} else if ( Q_stricmp( name, "activateLimboChat" ) == 0 ) {

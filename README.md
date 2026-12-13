@@ -17,10 +17,10 @@ The setup below uses the GOG release.
 
 Requires the Xcode command line tools.
 
-    make -C SP -j$(sysctl -n hw.ncpu) ARCH=arm64
+    make -j$(sysctl -n hw.ncpu) ARCH=arm64
 
-Binaries land in `SP/build/release-darwin-arm64/`. The build also installs
-the game data files written for this project (`SP/main/`, see below) next to
+Binaries land in `build/release-darwin-arm64/`. The build also installs
+the game data files written for this project (`main/`, see below) next to
 the binaries.
 
 ## Game data
@@ -52,9 +52,10 @@ Engine:
 - Mouse smoothing (`m_filter`) is removed; mouse input is always raw.
 - Restoring defaults takes key bindings from `default.cfg`.
 - rend2 is the only renderer; the original opengl1 renderer is removed.
-- The multiplayer game (`MP/`) is removed.
+- The multiplayer game is removed; the single player source tree is the
+  repository root.
 
-Menus and configuration (`SP/main/`):
+Menus and configuration (`main/`):
 - Our own `default.cfg`, replacing the original: no binds for keyboard
   look, mouse look, centerview, run/walk, turn, strafe, lean or cyanide.
 - Options screen (`ui/setup.menu`): CONTROLS, SYSTEM, GAME OPTIONS, MODS;
@@ -66,7 +67,7 @@ Menus and configuration (`SP/main/`):
 
 ## Game data written for this project
 
-Files in `SP/main/` are our own replacements for files from the original
+Files in `main/` are our own replacements for files from the original
 game data. The build copies them next to the binaries; that directory is
 searched before the game's .pk3 files, so a file there replaces the
 original of the same name. Screens we have not reworked still come from
