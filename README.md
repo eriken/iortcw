@@ -7,8 +7,7 @@ player only: the multiplayer game has been removed.
 Based on [iortcw](https://github.com/iortcw/iortcw), the community port of
 id Software's GPL source release. Upstream has been inactive since 2019; this
 repository is developed independently and does not aim to stay compatible
-with it. The original iortcw README is kept as
-[README.iortcw.md](README.iortcw.md).
+with it. Reference for the rend2 renderer is in [docs/](docs/README.md).
 
 You need your own copy of the game: this repository contains no game data.
 The setup below uses the GOG release.
