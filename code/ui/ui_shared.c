@@ -1581,9 +1581,6 @@ void Script_SetFocus( itemDef_t *item, char **args ) {
 			if ( focusItem->onFocus ) {
 				Item_RunScript( focusItem, focusItem->onFocus );
 			}
-			if ( DC->Assets.itemFocusSound ) {
-				DC->startLocalSound( DC->Assets.itemFocusSound, CHAN_LOCAL_SOUND );
-			}
 		}
 	}
 }
@@ -1756,8 +1753,6 @@ qboolean Item_EnableShowViaCvar( itemDef_t *item, int flag ) {
 qboolean Item_SetFocus( itemDef_t *item, float x, float y ) {
 	int i;
 	itemDef_t *oldFocus;
-	sfxHandle_t *sfx = &DC->Assets.itemFocusSound;
-	qboolean playSound = qfalse;
 	menuDef_t *parent = NULL;
 	// sanity check, non-null, not a decoration and does not already have the focus
 	if ( item == NULL || item->window.flags & WINDOW_DECORATION || item->window.flags & WINDOW_HASFOCUS || !( item->window.flags & WINDOW_VISIBLE ) ) {
@@ -1783,10 +1778,6 @@ qboolean Item_SetFocus( itemDef_t *item, float x, float y ) {
 		r.y -= r.h;
 		if ( Rect_ContainsPoint( &r, x, y ) ) {
 			item->window.flags |= WINDOW_HASFOCUS;
-			if ( item->focusSound ) {
-				sfx = &item->focusSound;
-			}
-			playSound = qtrue;
 		} else {
 			if ( oldFocus ) {
 				oldFocus->window.flags |= WINDOW_HASFOCUS;
@@ -1800,15 +1791,8 @@ qboolean Item_SetFocus( itemDef_t *item, float x, float y ) {
 		if ( item->onFocus ) {
 			Item_RunScript( item, item->onFocus );
 		}
-		if ( item->focusSound ) {
-			sfx = &item->focusSound;
-		}
-		playSound = qtrue;
 	}
-
-	if ( playSound && sfx ) {
-		DC->startLocalSound( *sfx, CHAN_LOCAL_SOUND );
-	}
+	// No hover sound: items gaining focus are silent.
 
 	for ( i = 0; i < parent->itemCount; i++ ) {
 		if ( parent->items[i] == item ) {
@@ -4960,14 +4944,11 @@ qboolean ItemParse_name( itemDef_t *item, int handle ) {
 	return qtrue;
 }
 
-// name <string>
+// focusSound <string>: accepted so the original menus still parse, but
+// ignored; menus have no hover sound.
 qboolean ItemParse_focusSound( itemDef_t *item, int handle ) {
 	const char *temp;
-	if ( !PC_String_Parse( handle, &temp ) ) {
-		return qfalse;
-	}
-	item->focusSound = DC->registerSound( temp );
-	return qtrue;
+	return PC_String_Parse( handle, &temp );
 }
 
 

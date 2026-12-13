@@ -54,7 +54,6 @@
 		bigFont "fonts/bigFont" 24
 		cursor "ui/assets/3_cursor3"
 		gradientBar "ui/assets/gradientbar2.tga"
-		itemFocusSound "sound/misc/menu2.wav"
 		fadeClamp 1.0
 		fadeCycle 1
 		fadeAmount 0.1

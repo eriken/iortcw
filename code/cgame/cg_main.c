@@ -1711,12 +1711,11 @@ qboolean CG_Asset_Parse( int handle ) {
 			continue;
 		}
 
-		// itemFocusSound
+		// itemFocusSound: accepted but ignored; menus have no hover sound
 		if ( Q_stricmp( token.string, "itemFocusSound" ) == 0 ) {
 			if ( !PC_String_Parse( handle, &tempStr ) ) {
 				return qfalse;
 			}
-			cgDC.Assets.itemFocusSound = trap_S_RegisterSound( tempStr );
 			continue;
 		}
 

@@ -270,7 +270,6 @@ typedef struct itemDef_s {
 	const char *cvarTest;           // associated cvar for enable actions
 	const char *enableCvar;         // enable, disable, show, or hide based on value, this can contain a list
 	int cvarFlags;                  //	what type of action to take on cvarenables
-	sfxHandle_t focusSound;
 	int numColors;                  // number of color ranges
 	colorRangeDef_t colorRanges[MAX_COLOR_RANGES];
 	int colorRangeType;             // either
@@ -325,7 +324,6 @@ typedef struct {
 	sfxHandle_t menuEnterSound;
 	sfxHandle_t menuExitSound;
 	sfxHandle_t menuBuzzSound;
-	sfxHandle_t itemFocusSound;
 	float fadeClamp;
 	int fadeCycle;
 	float fadeAmount;
