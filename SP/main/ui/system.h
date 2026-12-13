@@ -155,10 +155,16 @@
 		cvar "r_texturemode"
 		cvarStrList { "Bilinear", "GL_LINEAR_MIPMAP_NEAREST", "Trilinear", "GL_LINEAR_MIPMAP_LINEAR" }
 	}
+	// Keeps floors and walls sharp at shallow angles.
+	SYS_CYCLE(graphics, 140, "Anisotropic Filter:", "r_ext_max_anisotropy",
+		{ "Off" 1 "2x" 2 "4x" 4 "8x" 8 "16x" 16 })
+	// Smooths jagged edges (MSAA; 4x is the most Apple Silicon supports).
+	SYS_CYCLE(graphics, 155, "Anti-Aliasing:", "r_ext_framebuffer_multisample",
+		{ "Off" 0 "2x" 2 "4x" 4 })
 
 	// Only when hardware gamma is off; otherwise it's under Game Options > View.
 	itemDef {
-		SYS_ROW_COMMON(graphics, 140)
+		SYS_ROW_COMMON(graphics, 170)
 		type ITEM_TYPE_MULTI
 		text "Brightness:"
 		cvar "r_gamma"
