@@ -37,3 +37,11 @@ profile
 # Microsoft Visual Studio
 ####################
 *.sdf
+
+# rtcw-recomp
+####################
+# Licensed game data (extracted from the GOG installer) - never commit
+/game/
+# Downloaded archives (patch data etc.)
+/downloads/
+__pycache__/

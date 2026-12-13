@@ -1,3 +1,7 @@
+> **This fork (rtcw-recomp):** native Apple Silicon macOS build with GOG game
+> data and reworked menus. See [recomp/README.md](recomp/README.md).
+> The rest of this file is the upstream iortcw README.
+
  ![iortcw logo](https://raw.githubusercontent.com/iortcw/iortcw/master/MP/misc/wolf128.png)                       
                                
 
