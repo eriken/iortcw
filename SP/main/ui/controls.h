@@ -10,7 +10,7 @@
 // Building blocks
 // ---------------------------------------------------------------------------
 
-#define CTRL_ROW_X       82
+#define CTRL_ROW_X       76.5	// centred: ( 443 - CTRL_ROW_W ) / 2
 #define CTRL_ROW_W       290
 #define CTRL_ROW_H       12
 

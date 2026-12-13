@@ -114,6 +114,9 @@
 		{ "normal" 1536 "far" 4096 "you crazy" 16000 "off" 0 "near" 800 })
 	// Smoke, dust, sparks and debris.
 	OPT_YESNO(performance, 95, "Particles:", "cg_wolfparticles")
+	// How far away particles are still drawn, in game units.
+	OPT_CYCLE(performance, 110, "Particle Dist:", "cg_particleDist",
+		{ "normal" 1024 "far" 2048 "very far" 4096 "near" 512 })
 
 // ---------------------------------------------------------------------------
 // View

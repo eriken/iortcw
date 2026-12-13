@@ -7432,6 +7432,7 @@ cvarTable_t cvarTable[] = {
 	{ &ui_marks, "cg_marktime", "20000", CVAR_ARCHIVE },
 	// Registered here so the main menu shows the real value before a map loads.
 	{ NULL, "cg_coronafardist", "1536", CVAR_ARCHIVE },
+	{ NULL, "cg_particleDist", "1024", CVAR_ARCHIVE },
 	{ NULL, "cg_cursorHints", "1", CVAR_ARCHIVE },
 	{ NULL, "cg_crosshairSize", "24", CVAR_ARCHIVE },
 	{ NULL, "cg_crosshairAlpha", "0.5", CVAR_ARCHIVE },
