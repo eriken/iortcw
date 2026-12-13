@@ -1,0 +1,21 @@
+// Game Options panel opened from the in-game (ESC) menu.
+// The panel contents are shared with the main menu: see ui/options.h.
+
+#include "ui/menudef.h"
+
+{
+	menuDef {
+		name "ingame_options"
+		visible 0
+		fullscreen 0
+		outOfBoundsClick	// a click outside the panel closes it
+		rect 100 125 443 340
+		focusColor 1 .75 0 1
+		style 1
+		border 1
+
+		onOpen { hide grpOptions ; show performance }
+
+#include "ui/options.h"
+	}
+}

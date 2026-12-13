@@ -371,7 +371,7 @@ cvarTable_t cvarTable[] = {
 	{ &cg_hunkUsed, "com_hunkUsed", "0", 0 },
 	{ &cg_soundAdjust, "hunk_soundadjust", "0", 0 },
 
-	{ &cg_skybox, "cg_skybox", "1", CVAR_CHEAT },
+	{ &cg_skybox, "cg_skybox", "1", CVAR_ROM },   // locked on: without it the sky is broken
 	// done.
 
 	{ &cg_animSpeed, "cg_animspeed", "1", CVAR_CHEAT },
