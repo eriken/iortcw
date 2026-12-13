@@ -23,7 +23,6 @@
 		onEsc { close system_menu ; close setup_menu ; open main }
 
 #define SYS_VID_POPUP vid_restart_popmenu
-#define SYS_SND_POPUP snd_restart_popmenu
 #include "ui/system.h"
 
 		itemDef {

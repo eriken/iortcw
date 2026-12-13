@@ -2,9 +2,8 @@
 //
 // Included inside the menuDef of both ui/system.menu (main menu) and
 // ui/ingame_system.menu (in game). The including menu defines the popups
-// that confirm a restart:
+// that confirms a restart:
 //   SYS_VID_POPUP  graphics Apply (restart video)
-//   SYS_SND_POPUP  sound Apply (restart sound)
 
 // ---------------------------------------------------------------------------
 // Building blocks
@@ -194,15 +193,3 @@
 
 	SYS_SLIDER(sound, 35, "Effects Volume:", "s_volume", 0.7, 0, 1)
 	SYS_SLIDER(sound, 50, "Music Volume:", "s_musicvolume", 0.25, 0, 1)
-
-	// Changing the rate needs a sound restart: reveal Apply.
-	itemDef {
-		SYS_ROW_COMMON(sound, 65)
-		type ITEM_TYPE_MULTI
-		text "Sound Quality:"
-		cvar "s_khz"
-		cvarFloatList { "22 khz (high)" 22 "11 khz (low)" 11 }
-		action { show sound_apply }
-	}
-
-	SYS_BUTTON(sound_apply, "Apply", 280, SYS_SND_POPUP)
