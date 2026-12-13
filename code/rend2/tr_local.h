@@ -2210,7 +2210,6 @@ image_t		*R_CreateImage( const char *name, byte *pic, int width, int height, img
 //----(SA)	added (didn't want to modify all instances of R_CreateImage()
 image_t		*R_CreateImageExt( const char *name, byte *pic, int width, int height, imgType_t type, imgFlags_t flags, int internalFormat, qboolean characterMip );
 //----(SA)	end
-qboolean	R_GetModeInfo( int *width, int *height, float *windowAspect, int mode );
 
 void		R_SetColorMappings( void );
 void		R_GammaCorrect( byte *buffer, int bufSize );

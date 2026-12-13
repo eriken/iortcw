@@ -127,8 +127,8 @@
 // Graphics
 // ---------------------------------------------------------------------------
 
-	// The list is replaced by the engine's video mode table (ui_shared.c).
-	SYS_CYCLE(graphics,  35, "Video Mode:", "r_mode", { "Automatic (Native)" -2 })
+	// The engine fills this list for the current display (ui_shared.c).
+	SYS_CYCLE(graphics,  35, "Video Mode:", "r_mode", { "Native" -2 })
 	SYS_YESNO(graphics,  50, "Fullscreen:", "r_fullscreen")
 	SYS_CYCLE(graphics,  65, "Lighting:", "r_vertexlight",
 		{ "Light Map (high)" 0 "Vertex (low)" 1 })

@@ -446,6 +446,15 @@ static void GLimp_ClearProcAddresses( void ) {
 GLimp_SetMode
 ===============
 */
+#define R_MODE_MIN_HEIGHT 240
+
+// Width for a mode of the given height, keeping the display's aspect ratio.
+// Rounded to an even number. The UI (ui_shared.c) uses the same formula.
+static int R_ModeWidth( int height, int nativeWidth, int nativeHeight )
+{
+	return (int)( (float)height * nativeWidth / nativeHeight + 0.5f ) & ~1;
+}
+
 static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qboolean fixedFunction)
 {
 	const char *glstring;
@@ -503,31 +512,39 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
 				"Cannot determine display aspect, assuming 1.333\n" );
 	}
 
+	// Tell the UI the native size, so it can list modes for this display.
+	ri.Cvar_Set( "r_nativeWidth", va( "%d", desktopMode.w ) );
+	ri.Cvar_Set( "r_nativeHeight", va( "%d", desktopMode.h ) );
+
+	// r_mode is -2 (native) or a height in pixels below the native height;
+	// the width keeps the display's aspect ratio. Anything else (the old
+	// fixed mode numbers, -1 custom) means native.
+	if ( mode != -2 && ( mode < R_MODE_MIN_HEIGHT || ( desktopMode.h > 0 && mode >= desktopMode.h ) ) )
+	{
+		mode = -2;
+		ri.Cvar_Set( "r_mode", "-2" );
+	}
+
 	ri.Printf (PRINT_ALL, "...setting mode %d:", mode );
 
-	if (mode == -2)
+	if ( desktopMode.h <= 0 )
 	{
-		// use desktop video resolution
-		if( desktopMode.h > 0 )
-		{
-			glConfig.vidWidth = desktopMode.w;
-			glConfig.vidHeight = desktopMode.h;
-		}
-		else
-		{
-			glConfig.vidWidth = 640;
-			glConfig.vidHeight = 480;
-			ri.Printf( PRINT_ALL,
-					"Cannot determine display resolution, assuming 640x480\n" );
-		}
-
-		glConfig.windowAspect = (float)glConfig.vidWidth / (float)glConfig.vidHeight;
+		glConfig.vidWidth = 640;
+		glConfig.vidHeight = 480;
+		ri.Printf( PRINT_ALL,
+				"Cannot determine display resolution, assuming 640x480\n" );
 	}
-	else if ( !R_GetModeInfo( &glConfig.vidWidth, &glConfig.vidHeight, &glConfig.windowAspect, mode ) )
+	else if ( mode == -2 )
 	{
-		ri.Printf( PRINT_ALL, " invalid mode\n" );
-		return RSERR_INVALID_MODE;
+		glConfig.vidWidth = desktopMode.w;
+		glConfig.vidHeight = desktopMode.h;
 	}
+	else
+	{
+		glConfig.vidHeight = mode;
+		glConfig.vidWidth = R_ModeWidth( mode, desktopMode.w, desktopMode.h );
+	}
+	glConfig.windowAspect = (float)glConfig.vidWidth / (float)glConfig.vidHeight;
 	ri.Printf( PRINT_ALL, " %d %d\n", glConfig.vidWidth, glConfig.vidHeight);
 
 	// Center window
@@ -1049,7 +1066,7 @@ static void GLimp_InitExtensions( qboolean fixedFunction )
 	}
 }
 
-#define R_MODE_FALLBACK 3 // 640 * 480
+#define R_MODE_FALLBACK 480 // 480 pixels tall
 
 /*
 ===============
@@ -1066,6 +1083,8 @@ void GLimp_Init( qboolean fixedFunction )
 	r_allowSoftwareGL = ri.Cvar_Get( "r_allowSoftwareGL", "0", CVAR_LATCH );
 	r_sdlDriver = ri.Cvar_Get( "r_sdlDriver", "", CVAR_ROM );
 	r_allowResize = ri.Cvar_Get( "r_allowResize", "0", CVAR_ARCHIVE | CVAR_LATCH );
+	ri.Cvar_Get( "r_nativeWidth", "0", CVAR_ROM );
+	ri.Cvar_Get( "r_nativeHeight", "0", CVAR_ROM );
 	r_centerWindow = ri.Cvar_Get( "r_centerWindow", "0", CVAR_ARCHIVE | CVAR_LATCH );
 
 	if( ri.Cvar_VariableIntegerValue( "com_abnormalExit" ) )

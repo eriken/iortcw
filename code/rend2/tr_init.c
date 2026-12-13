@@ -222,9 +222,6 @@ cvar_t  *r_lodCurveError;
 cvar_t  *r_fullscreen;
 cvar_t  *r_noborder;
 
-cvar_t  *r_customwidth;
-cvar_t  *r_customheight;
-cvar_t	*r_customPixelAspect;
 
 cvar_t  *r_overBrightBits;
 cvar_t  *r_mapOverBrightBits;
@@ -366,96 +363,6 @@ void GL_CheckErrs( char *file, int line ) {
 	}
 
 	ri.Error( ERR_FATAL, "GL_CheckErrors: %s in %s at line %d", s , file, line);
-}
-
-
-/*
-** R_GetModeInfo
-*/
-typedef struct vidmode_s
-{
-	const char *description;
-	int width, height;
-	float pixelAspect;              // pixel width / height
-} vidmode_t;
-
-// Note: Also add these modes to ui/ui_shared.c  
-vidmode_t r_vidModes[] =
-{
-	{ "Mode  0:   320x240   (4:3)",     320,     240,    1 },
-	{ "Mode  1:   400x300   (4:3)",     400,     300,    1 },
-	{ "Mode  2:   512x384   (4:3)",     512,     384,    1 },
-	{ "Mode  3:   640x480   (4:3)",     640,     480,    1 },
-	{ "Mode  4:   800x600   (4:3)",     800,     600,    1 },
-	{ "Mode  5:   960x720   (4:3)",     960,     720,    1 },
-	{ "Mode  6:  1024x768   (4:3)",    1024,     768,    1 },
-	{ "Mode  7:  1152x864   (4:3)",    1152,     864,    1 },
-	{ "Mode  8: 1280x1024   (5:4)",    1280,    1024,    1 },
-	{ "Mode  9: 1600x1200   (4:3)",    1600,    1200,    1 },
-	{ "Mode 10: 2048x1536   (4:3)",    2048,    1536,    1 },
-	{ "Mode 11:   856x480  (16:9)",     856,     480,    1 },
-	{ "Mode 12:   640x360  (16:9)",     640,     360,    1 },
-	{ "Mode 13:   640x400 (16:10)",     640,     400,    1 },
-	{ "Mode 14:   800x450  (16:9)",     800,     450,    1 },
-	{ "Mode 15:   800x500 (16:10)",     800,     500,    1 },
-	{ "Mode 16:  1024x640 (16:10)",    1024,     640,    1 },
-	{ "Mode 17:  1024x576  (16:9)",    1024,     576,    1 },
-	{ "Mode 18:  1280x720  (16:9)",    1280,     720,    1 },
-	{ "Mode 19:  1280x768 (16:10)",    1280,     768,    1 },
-	{ "Mode 20:  1280x800 (16:10)",    1280,     800,    1 },
-	{ "Mode 21:  1280x960   (4:3)",    1280,     960,    1 },
-	{ "Mode 22:  1440x900 (16:10)",    1440,     900,    1 },
-	{ "Mode 23:  1600x900  (16:9)",    1600,     900,    1 },
-	{ "Mode 24: 1600x1000 (16:10)",    1600,    1000,    1 },
-	{ "Mode 25: 1680x1050 (16:10)",    1680,    1050,    1 },
-	{ "Mode 26: 1920x1080  (16:9)",    1920,    1080,    1 },
-	{ "Mode 27: 1920x1200 (16:10)",    1920,    1200,    1 },
-	{ "Mode 28: 1920x1440   (4:3)",    1920,    1440,    1 },
-	{ "Mode 29: 2560x1600 (16:10)",    2560,    1600,    1 }
-};
-static int	s_numVidModes = ARRAY_LEN( r_vidModes );
-
-qboolean R_GetModeInfo( int *width, int *height, float *windowAspect, int mode ) {
-	vidmode_t   *vm;
-	float			pixelAspect;
-
-	if ( mode < -1 ) {
-		return qfalse;
-	}
-	if ( mode >= s_numVidModes ) {
-		return qfalse;
-	}
-
-	if ( mode == -1 ) {
-		*width = r_customwidth->integer;
-		*height = r_customheight->integer;
-
-		pixelAspect = r_customPixelAspect->value;
-	} else {
-		vm = &r_vidModes[mode];
-
-		*width  = vm->width;
-		*height = vm->height;
-		pixelAspect = vm->pixelAspect;
-	}
-
-	*windowAspect = (float)*width / ( *height * pixelAspect );
-
-	return qtrue;
-}
-
-/*
-** R_ModeList_f
-*/
-static void R_ModeList_f( void ) {
-	int i;
-
-	ri.Printf( PRINT_ALL, "\n" );
-	for ( i = 0; i < s_numVidModes; i++ )
-	{
-		ri.Printf( PRINT_ALL, "%s\n", r_vidModes[i].description );
-	}
-	ri.Printf( PRINT_ALL, "\n" );
 }
 
 
@@ -1267,13 +1174,12 @@ void R_Register( void ) {
 	r_ext_multisample = ri.Cvar_Get( "r_ext_multisample", "0", CVAR_ROM );
 	r_overBrightBits = ri.Cvar_Get( "r_overBrightBits", "0", CVAR_ARCHIVE | CVAR_LATCH );
 	r_ignorehwgamma = ri.Cvar_Get( "r_ignorehwgamma", "0", CVAR_ARCHIVE | CVAR_LATCH );
-	// Default to the display's native resolution, fullscreen.
+	// r_mode: -2 is the display's native resolution; any other value is
+	// a height in pixels, with the width following the display's aspect
+	// ratio (see GLimp_SetMode). Default: native, fullscreen.
 	r_mode = ri.Cvar_Get( "r_mode", "-2", CVAR_ARCHIVE | CVAR_LATCH );
 	r_fullscreen = ri.Cvar_Get( "r_fullscreen", "1", CVAR_ARCHIVE | CVAR_LATCH );
 	r_noborder = ri.Cvar_Get("r_noborder", "0", CVAR_ARCHIVE | CVAR_LATCH );
-	r_customwidth = ri.Cvar_Get( "r_customwidth", "1600", CVAR_ARCHIVE | CVAR_LATCH );
-	r_customheight = ri.Cvar_Get( "r_customheight", "1024", CVAR_ARCHIVE | CVAR_LATCH );
-	r_customPixelAspect = ri.Cvar_Get( "r_customPixelAspect", "1", CVAR_ARCHIVE | CVAR_LATCH );
 	r_simpleMipMaps = ri.Cvar_Get( "r_simpleMipMaps", "1", CVAR_ARCHIVE | CVAR_LATCH );
 	r_vertexLight = ri.Cvar_Get( "r_vertexLight", "0", CVAR_ARCHIVE | CVAR_LATCH );
 	r_uiFullScreen = ri.Cvar_Get( "r_uifullscreen", "0", 0 );
@@ -1466,7 +1372,6 @@ void R_Register( void ) {
 	ri.Cmd_AddCommand( "shaderlist", R_ShaderList_f );
 	ri.Cmd_AddCommand( "skinlist", R_SkinList_f );
 	ri.Cmd_AddCommand( "modellist", R_Modellist_f );
-	ri.Cmd_AddCommand( "modelist", R_ModeList_f );
 	ri.Cmd_AddCommand( "screenshot", R_ScreenShot_f );
 	ri.Cmd_AddCommand( "screenshotJPEG", R_ScreenShotJPEG_f );
 	ri.Cmd_AddCommand( "gfxinfo", GfxInfo_f );
@@ -1620,7 +1525,6 @@ void RE_Shutdown( qboolean destroyWindow ) {
 	ri.Cmd_RemoveCommand( "shaderlist" );
 	ri.Cmd_RemoveCommand( "skinlist" );
 	ri.Cmd_RemoveCommand( "modellist" );
-	ri.Cmd_RemoveCommand( "modelist" );
 	ri.Cmd_RemoveCommand( "screenshot" );
 	ri.Cmd_RemoveCommand( "screenshotJPEG" );
 	ri.Cmd_RemoveCommand( "gfxinfo" );
