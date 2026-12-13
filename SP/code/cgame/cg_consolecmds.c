@@ -55,30 +55,6 @@ void CG_TargetCommand_f( void ) {
 
 
 /*
-=================
-CG_SizeUp_f
-
-Keybinding command
-=================
-*/
-static void CG_SizeUp_f( void ) {
-	trap_Cvar_Set( "cg_viewsize", va( "%i",(int)( cg_viewsize.integer + 10 ) ) );
-}
-
-
-/*
-=================
-CG_SizeDown_f
-
-Keybinding command
-=================
-*/
-static void CG_SizeDown_f( void ) {
-	trap_Cvar_Set( "cg_viewsize", va( "%i",(int)( cg_viewsize.integer - 10 ) ) );
-}
-
-
-/*
 =============
 CG_Viewpos_f
 
@@ -395,8 +371,6 @@ static consoleCommand_t commands[] = {
 //	{ "-zoom", CG_ZoomUp_f },
 	{ "zoomin", CG_ZoomIn_f },
 	{ "zoomout", CG_ZoomOut_f },
-	{ "sizeup", CG_SizeUp_f },
-	{ "sizedown", CG_SizeDown_f },
 	{ "weaplastused", CG_LastWeaponUsed_f },
 	{ "weapnextinbank", CG_NextWeaponInBank_f },
 	{ "weapprevinbank", CG_PrevWeaponInBank_f },

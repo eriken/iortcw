@@ -156,12 +156,16 @@
 		cvarStrList { "Bilinear", "GL_LINEAR_MIPMAP_NEAREST", "Trilinear", "GL_LINEAR_MIPMAP_LINEAR" }
 	}
 
-	// Only when hardware gamma is off; otherwise brightness is the OS's.
+	// Only when hardware gamma is off; otherwise it's under Game Options > View.
 	itemDef {
 		SYS_ROW_COMMON(graphics, 140)
-		type ITEM_TYPE_SLIDER
+		type ITEM_TYPE_MULTI
 		text "Brightness:"
-		cvarfloat "r_gamma" 1 0.5 3
+		cvar "r_gamma"
+		cvarFloatList { "0.5" 0.5 "0.6" 0.6 "0.7" 0.7 "0.8" 0.8 "0.9" 0.9 "1.0" 1 "1.1" 1.1 "1.2" 1.2
+		  "1.3" 1.3 "1.4" 1.4 "1.5" 1.5 "1.6" 1.6 "1.7" 1.7 "1.8" 1.8 "1.9" 1.9 "2.0" 2
+		  "2.1" 2.1 "2.2" 2.2 "2.3" 2.3 "2.4" 2.4 "2.5" 2.5 "2.6" 2.6 "2.7" 2.7 "2.8" 2.8
+		  "2.9" 2.9 "3.0" 3 }
 		cvarTest "r_ignorehwgamma"
 		showCvar { "1" }
 	}

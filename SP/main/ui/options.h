@@ -6,7 +6,11 @@
 // Removed from the original Performance tab, with the engine locking the
 // value instead: Low Quality Sky (r_fastsky, always off), Draw Portal Skies
 // (cg_skybox, always on), Sync Every Frame (r_finish, always off), and the
-// Nvidia fog and ATI Truform rows, which never did anything.
+// Nvidia fog and ATI Truform rows, which never did anything. Removed from
+// View: Screen Size (cg_viewsize, always full size).
+//
+// Adjustments are click-to-cycle rows (left click forward, right click
+// back), like Mouse Sensitivity, rather than sliders.
 
 // ---------------------------------------------------------------------------
 // Building blocks
@@ -45,14 +49,6 @@
 		type ITEM_TYPE_YESNO \
 		text LABEL \
 		cvar CVAR \
-	}
-
-#define OPT_SLIDER(TAB, Y, LABEL, CVAR, DEF, MIN, MAX) \
-	itemDef { \
-		OPT_ROW_COMMON(TAB, Y) \
-		type ITEM_TYPE_SLIDER \
-		text LABEL \
-		cvarfloat CVAR DEF MIN MAX \
 	}
 
 // A tab button along the top of the panel.
@@ -127,16 +123,23 @@
 		{ "strobe pulse" 2 "alpha pulse" 3 "solid" 4 "off" 0 "size pulse" 1 })
 	OPT_CYCLE(view, 50, "Crosshair Size:", "cg_crosshairsize",
 		{ "Small" 24 "Medium" 32 "Large" 48 "Huge" 64 "Tiny" 12 })
-	OPT_SLIDER(view, 65, "Crosshair Alpha:", "cg_crosshairAlpha", .6, .1, 1)
-	OPT_SLIDER(view, 80, "HUD Alpha:", "cg_hudAlpha", .6, .1, 1)
-	OPT_SLIDER(view, 95, "Screen Size:", "cg_viewsize", 100, 30, 100)
+	OPT_CYCLE(view, 65, "Crosshair Alpha:", "cg_crosshairAlpha",
+		{ "0.1" 0.1 "0.2" 0.2 "0.3" 0.3 "0.4" 0.4 "0.5" 0.5 "0.6" 0.6 "0.7" 0.7 "0.8" 0.8
+		  "0.9" 0.9 "1.0" 1 })
+	OPT_CYCLE(view, 80, "HUD Alpha:", "cg_hudAlpha",
+		{ "0.1" 0.1 "0.2" 0.2 "0.3" 0.3 "0.4" 0.4 "0.5" 0.5 "0.6" 0.6 "0.7" 0.7 "0.8" 0.8
+		  "0.9" 0.9 "1.0" 1 })
 
 	// With hardware gamma; otherwise Brightness is under System > Graphics.
 	itemDef {
-		OPT_ROW_COMMON(view, 110)
-		type ITEM_TYPE_SLIDER
+		OPT_ROW_COMMON(view, 95)
+		type ITEM_TYPE_MULTI
 		text "Brightness:"
-		cvarfloat "r_gamma" 1.3 .5 3
+		cvar "r_gamma"
+		cvarFloatList { "0.5" 0.5 "0.6" 0.6 "0.7" 0.7 "0.8" 0.8 "0.9" 0.9 "1.0" 1 "1.1" 1.1 "1.2" 1.2
+		  "1.3" 1.3 "1.4" 1.4 "1.5" 1.5 "1.6" 1.6 "1.7" 1.7 "1.8" 1.8 "1.9" 1.9 "2.0" 2
+		  "2.1" 2.1 "2.2" 2.2 "2.3" 2.3 "2.4" 2.4 "2.5" 2.5 "2.6" 2.6 "2.7" 2.7 "2.8" 2.8
+		  "2.9" 2.9 "3.0" 3 }
 		cvarTest "r_ignorehwgamma"
 		showCvar { "0" }
 	}
@@ -145,7 +148,7 @@
 	itemDef {
 		name view
 		group grpOptions
-		rect 196.5 150 50 50
+		rect 196.5 125 50 50
 		ownerdraw UI_CROSSHAIR
 		style WINDOW_STYLE_FILLED
 		backcolor 1 1 1 .07
@@ -157,7 +160,7 @@
 		name view
 		group grpOptions
 		text "Crosshair"
-		rect 191.5 210 60 12
+		rect 191.5 185 60 12
 		textalign ITEM_ALIGN_CENTER
 		textalignx 30
 		textaligny 12
