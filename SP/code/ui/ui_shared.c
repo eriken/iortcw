@@ -3037,7 +3037,14 @@ void Menus_HandleOOBClick( menuDef_t *menu, int key, qboolean down ) {
 //				Menu_RunCloseScript(menu);			// NERVE - SMF - why do we close the calling menu instead of just removing the focus?
 //				menu->window.flags &= ~(WINDOW_HASFOCUS | WINDOW_VISIBLE);
 				menu->window.flags &= ~( WINDOW_HASFOCUS );
-				Menus_Activate( &Menus[i] );
+				// Only give focus back to a menu that is already open: re-running
+				// its onOpen here (on every click, even key-up) reset whatever
+				// that script initialises, e.g. the options screen's highlight.
+				if ( Menus[i].window.flags & WINDOW_VISIBLE ) {
+					Menus[i].window.flags |= WINDOW_HASFOCUS;
+				} else {
+					Menus_Activate( &Menus[i] );
+				}
 				Menu_HandleMouseMove( &Menus[i], DC->cursorx, DC->cursory );
 				Menu_HandleKey( &Menus[i], key, down );
 			}
@@ -3305,18 +3312,51 @@ void Item_SetTextExtents( itemDef_t *item, int *width, int *height, const char *
 	}
 }
 
+/*
+==================
+Item_HighlightColor
+
+Colour for an item drawn in BASE: the menu's focus colour, held steady
+while the mouse is over the item, then faded back to BASE once it leaves.
+(The original pulsed the focus colour, which read as blinking.)
+==================
+*/
+#define FOCUS_FADE_MSEC 250
+
+static void Item_HighlightColor( itemDef_t *item, vec4_t base, vec4_t out ) {
+	menuDef_t *parent = (menuDef_t*)item->parent;
+	float t;
+
+	if ( item->window.flags & WINDOW_HASFOCUS ) {
+		item->focusLostTime = -1;
+		Vector4Copy( parent->focusColor, out );
+		return;
+	}
+
+	if ( item->focusLostTime == -1 ) {
+		item->focusLostTime = DC->realTime;
+	}
+
+	if ( item->focusLostTime > 0 ) {
+		t = ( DC->realTime - item->focusLostTime ) / (float)FOCUS_FADE_MSEC;
+		if ( t < 1.0f ) {
+			LerpColor( parent->focusColor, base, out, t );
+			return;
+		}
+		item->focusLostTime = 0;
+	}
+
+	Vector4Copy( base, out );
+}
+
 void Item_TextColor( itemDef_t *item, vec4_t *newColor ) {
 	vec4_t lowLight;
 	menuDef_t *parent = (menuDef_t*)item->parent;
 
 	Fade( &item->window.flags, &item->window.foreColor[3], parent->fadeClamp, &item->window.nextTime, parent->fadeCycle, qtrue, parent->fadeAmount );
 
-	if ( item->window.flags & WINDOW_HASFOCUS ) {
-		lowLight[0] = 0.8 * parent->focusColor[0];
-		lowLight[1] = 0.8 * parent->focusColor[1];
-		lowLight[2] = 0.8 * parent->focusColor[2];
-		lowLight[3] = 0.8 * parent->focusColor[3];
-		LerpColor( parent->focusColor,lowLight,*newColor,0.5 + 0.5 * sin( DC->realTime / PULSE_DIVISOR ) );
+	if ( item->window.flags & WINDOW_HASFOCUS || item->focusLostTime ) {
+		Item_HighlightColor( item, item->window.foreColor, *newColor );
 	} else if ( item->textStyle == ITEM_TEXTSTYLE_BLINK && !( ( DC->realTime / BLINK_DIVISOR ) & 1 ) ) {
 		lowLight[0] = 0.8 * item->window.foreColor[0];
 		lowLight[1] = 0.8 * item->window.foreColor[1];
@@ -3538,9 +3578,8 @@ void Item_Text_Paint( itemDef_t *item ) {
 
 void Item_TextField_Paint( itemDef_t *item ) {
 	char buff[1024];
-	vec4_t newColor, lowLight;
+	vec4_t newColor;
 	int offset;
-	menuDef_t *parent = (menuDef_t*)item->parent;
 	editFieldDef_t *editPtr = (editFieldDef_t*)item->typeData;
 
 	Item_Text_Paint( item );
@@ -3551,15 +3590,7 @@ void Item_TextField_Paint( itemDef_t *item ) {
 		DC->getCVarString( item->cvar, buff, sizeof( buff ) );
 	}
 
-	if ( item->window.flags & WINDOW_HASFOCUS ) {
-		lowLight[0] = 0.8 * parent->focusColor[0];
-		lowLight[1] = 0.8 * parent->focusColor[1];
-		lowLight[2] = 0.8 * parent->focusColor[2];
-		lowLight[3] = 0.8 * parent->focusColor[3];
-		LerpColor( parent->focusColor,lowLight,newColor,0.5 + 0.5 * sin( DC->realTime / PULSE_DIVISOR ) );
-	} else {
-		memcpy( &newColor, &item->window.foreColor, sizeof( vec4_t ) );
-	}
+	Item_HighlightColor( item, item->window.foreColor, newColor );
 
 	offset = ( item->text && *item->text ) ? 8 : 0;
 	if ( item->window.flags & WINDOW_HASFOCUS && g_editingField ) {
@@ -3572,22 +3603,13 @@ void Item_TextField_Paint( itemDef_t *item ) {
 }
 
 void Item_YesNo_Paint( itemDef_t *item ) {
-	vec4_t newColor, lowLight;
+	vec4_t newColor;
 	float value;
-	menuDef_t *parent = (menuDef_t*)item->parent;
 	const char *yes_str = "yes", *no_str = "no";
 
 	value = ( item->cvar ) ? DC->getCVarValue( item->cvar ) : 0;
 
-	if ( item->window.flags & WINDOW_HASFOCUS ) {
-		lowLight[0] = 0.8 * parent->focusColor[0];
-		lowLight[1] = 0.8 * parent->focusColor[1];
-		lowLight[2] = 0.8 * parent->focusColor[2];
-		lowLight[3] = 0.8 * parent->focusColor[3];
-		LerpColor( parent->focusColor,lowLight,newColor,0.5 + 0.5 * sin( DC->realTime / PULSE_DIVISOR ) );
-	} else {
-		memcpy( &newColor, &item->window.foreColor, sizeof( vec4_t ) );
-	}
+	Item_HighlightColor( item, item->window.foreColor, newColor );
 
 	yes_str = DC->getTranslatedString( yes_str );
 	no_str = DC->getTranslatedString( no_str );
@@ -3601,19 +3623,10 @@ void Item_YesNo_Paint( itemDef_t *item ) {
 }
 
 void Item_Multi_Paint( itemDef_t *item ) {
-	vec4_t newColor, lowLight;
+	vec4_t newColor;
 	const char *text = "";
-	menuDef_t *parent = (menuDef_t*)item->parent;
 
-	if ( item->window.flags & WINDOW_HASFOCUS ) {
-		lowLight[0] = 0.8 * parent->focusColor[0];
-		lowLight[1] = 0.8 * parent->focusColor[1];
-		lowLight[2] = 0.8 * parent->focusColor[2];
-		lowLight[3] = 0.8 * parent->focusColor[3];
-		LerpColor( parent->focusColor,lowLight,newColor,0.5 + 0.5 * sin( DC->realTime / PULSE_DIVISOR ) );
-	} else {
-		memcpy( &newColor, &item->window.foreColor, sizeof( vec4_t ) );
-	}
+	Item_HighlightColor( item, item->window.foreColor, newColor );
 
 	text = Item_Multi_Setting( item );
 
@@ -3911,19 +3924,10 @@ void BindingFromName( const char *cvar ) {
 }
 
 void Item_Slider_Paint( itemDef_t *item ) {
-	vec4_t newColor, lowLight;
+	vec4_t newColor;
 	float x, y;
-	menuDef_t *parent = (menuDef_t*)item->parent;
 
-	if ( item->window.flags & WINDOW_HASFOCUS ) {
-		lowLight[0] = 0.8 * parent->focusColor[0];
-		lowLight[1] = 0.8 * parent->focusColor[1];
-		lowLight[2] = 0.8 * parent->focusColor[2];
-		lowLight[3] = 0.8 * parent->focusColor[3];
-		LerpColor( parent->focusColor,lowLight,newColor,0.5 + 0.5 * sin( DC->realTime / PULSE_DIVISOR ) );
-	} else {
-		memcpy( &newColor, &item->window.foreColor, sizeof( vec4_t ) );
-	}
+	Item_HighlightColor( item, item->window.foreColor, newColor );
 
 	y = item->window.rect.y;
 	if ( item->text ) {
@@ -3940,29 +3944,19 @@ void Item_Slider_Paint( itemDef_t *item ) {
 }
 
 void Item_Bind_Paint( itemDef_t *item ) {
-	vec4_t newColor, lowLight;
+	vec4_t newColor;
 	int maxChars = 0;
-	menuDef_t *parent = (menuDef_t*)item->parent;
 	editFieldDef_t *editPtr = (editFieldDef_t*)item->typeData;
 	if ( editPtr ) {
 		maxChars = editPtr->maxPaintChars;
 	}
 
-	if ( item->window.flags & WINDOW_HASFOCUS ) {
-		if ( g_bindItem == item ) {
-			lowLight[0] = 0.8f * 1.0f;
-			lowLight[1] = 0.8f * 0.0f;
-			lowLight[2] = 0.8f * 0.0f;
-			lowLight[3] = 0.8f * 1.0f;
-		} else {
-			lowLight[0] = 0.8f * parent->focusColor[0];
-			lowLight[1] = 0.8f * parent->focusColor[1];
-			lowLight[2] = 0.8f * parent->focusColor[2];
-			lowLight[3] = 0.8f * parent->focusColor[3];
-		}
-		LerpColor( parent->focusColor,lowLight,newColor,0.5 + 0.5 * sin( DC->realTime / PULSE_DIVISOR ) );
+	if ( g_bindItem == item ) {
+		// waiting for a key: steady red
+		Vector4Set( newColor, 1, 0, 0, 1 );
+		item->focusLostTime = -1;
 	} else {
-		memcpy( &newColor, &item->window.foreColor, sizeof( vec4_t ) );
+		Item_HighlightColor( item, item->window.foreColor, newColor );
 	}
 
 	if ( item->text ) {
@@ -4403,12 +4397,8 @@ void Item_OwnerDraw_Paint( itemDef_t *item ) {
 		}
 
 
-		if ( item->window.flags & WINDOW_HASFOCUS ) {
-			lowLight[0] = 0.8 * parent->focusColor[0];
-			lowLight[1] = 0.8 * parent->focusColor[1];
-			lowLight[2] = 0.8 * parent->focusColor[2];
-			lowLight[3] = 0.8 * parent->focusColor[3];
-			LerpColor( parent->focusColor,lowLight,color,0.5 + 0.5 * sin( DC->realTime / PULSE_DIVISOR ) );
+		if ( item->window.flags & WINDOW_HASFOCUS || item->focusLostTime ) {
+			Item_HighlightColor( item, color, color );
 		} else if ( item->textStyle == ITEM_TEXTSTYLE_BLINK && !( ( DC->realTime / BLINK_DIVISOR ) & 1 ) ) {
 			lowLight[0] = 0.8 * item->window.foreColor[0];
 			lowLight[1] = 0.8 * item->window.foreColor[1];
@@ -4784,10 +4774,15 @@ void Menu_HandleMouseMove( menuDef_t *menu, float x, float y ) {
 			}
 
 			if ( menu->items[i]->cvarFlags & ( CVAR_SHOW | CVAR_HIDE ) && !Item_EnableShowViaCvar( menu->items[i], CVAR_SHOW ) ) {
+				// hidden by its cvar: drop any hover and focus it still had, so it
+				// does not come back highlighted when it is shown again
+				if ( menu->items[i]->window.flags & WINDOW_MOUSEOVER ) {
+					Item_MouseLeave( menu->items[i] );
+					Item_SetMouseOver( menu->items[i], qfalse );
+				}
+				menu->items[i]->window.flags &= ~WINDOW_HASFOCUS;
 				continue;
 			}
-
-
 
 			if ( Rect_ContainsPoint( &menu->items[i]->window.rect, x, y ) ) {
 				if ( pass == 1 ) {
@@ -4812,6 +4807,9 @@ void Menu_HandleMouseMove( menuDef_t *menu, float x, float y ) {
 			} else if ( menu->items[i] && menu->items[i]->window.flags & WINDOW_MOUSEOVER ) {
 				Item_MouseLeave( menu->items[i] );
 				Item_SetMouseOver( menu->items[i], qfalse );
+				// the mouse left: drop focus too, so the highlight fades out
+				// (keyboard focus never sets WINDOW_MOUSEOVER, so it is kept)
+				menu->items[i]->window.flags &= ~WINDOW_HASFOCUS;
 			}
 		}
 	}

@@ -14,6 +14,7 @@
 		border 1
 
 		onOpen {
+			setcvar ui_setupSection controls ;
 			setitemcolor fadebox backcolor 0 0 0 1 ;
 			fadeout fadebox ;
 			hide grpControls ;
@@ -26,21 +27,6 @@
 #define CTRL_PANEL_H 300
 #define CTRL_HELP_Y  318
 #include "ui/controls.h"
-
-		itemDef {
-			name title
-			text "CONTROLS"
-			rect 189.5 -12 64 14
-			textfont UI_FONT_NORMAL
-			textstyle 6
-			textscale .23
-			textalign ITEM_ALIGN_CENTER
-			textalignx 32
-			textaligny 12
-			forecolor .9 .9 .9 1
-			visible 1
-			decoration
-		}
 
 		// Fades the panel in when it opens.
 		itemDef {

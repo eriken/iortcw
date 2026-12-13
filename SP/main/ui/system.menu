@@ -14,6 +14,7 @@
 		border 1
 
 		onOpen {
+			setcvar ui_setupSection system ;
 			setitemcolor fadebox backcolor 0 0 0 1 ;
 			fadeout fadebox ;
 			hide grpSystem ;
@@ -24,21 +25,6 @@
 
 #define SYS_VID_POPUP vid_restart_popmenu
 #include "ui/system.h"
-
-		itemDef {
-			name title
-			text "SYSTEM"
-			rect 189.5 -12 64 14
-			textfont UI_FONT_NORMAL
-			textstyle 6
-			textscale .22
-			textalign ITEM_ALIGN_CENTER
-			textalignx 32
-			textaligny 12
-			forecolor .9 .9 .9 .8
-			visible 1
-			decoration
-		}
 
 		// Fades the panel in when it opens.
 		itemDef {

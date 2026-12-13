@@ -22,8 +22,11 @@
 	close mods_menu
 
 // A section button along the top. W is the label width, so the clickable
-// area matches the text.
-#define SECTION(NAME, LABEL, X, W, MENU, HINT) \
+// area matches the text. The open section is drawn in the highlight colour:
+// ui_setupSection holds its NAME (set here and by each panel's onOpen, so it
+// is also right when a restart popup reopens a panel), and of the two copies
+// below only the matching one is shown.
+#define SECTION_ITEM(NAME, LABEL, X, W, MENU, COLOR, SHOWHIDE) \
 	itemDef { \
 		name NAME \
 		type ITEM_TYPE_BUTTON \
@@ -35,28 +38,16 @@
 		textalign 0 \
 		textalignx 2 \
 		textaligny 12 \
-		forecolor .9 .9 .9 .9 \
+		forecolor COLOR \
+		cvarTest "ui_setupSection" \
+		SHOWHIDE { NAME } \
 		visible 1 \
-		action { play "sound/misc/kcaction.wav" ; CLOSE_SECTIONS ; open MENU } \
-		mouseenter { show HINT } \
-		mouseexit { hide HINT } \
+		action { play "sound/misc/kcaction.wav" ; CLOSE_SECTIONS ; setcvar ui_setupSection NAME ; open MENU } \
 	}
 
-// A hint in the bar at the bottom of the screen.
-#define HINT(NAME, TEXT) \
-	itemDef { \
-		name NAME \
-		group grpmessage \
-		rect 320 437 128 30 \
-		text TEXT \
-		textstyle 1 \
-		textscale .23 \
-		textalign 1 \
-		textaligny 25 \
-		forecolor 1 1 1 1 \
-		visible 0 \
-		decoration \
-	}
+#define SECTION(NAME, LABEL, X, W, MENU) \
+	SECTION_ITEM(NAME, LABEL, X, W, MENU, .9 .9 .9 .9, hideCvar) \
+	SECTION_ITEM(NAME, LABEL, X, W, MENU, 1 .75 0 1, showCvar)
 
 {
 	menuDef {
@@ -72,7 +63,7 @@
 		onOpen {
 			setitemcolor fadebox backcolor 0 0 0 1 ;
 			fadeout fadebox ;
-			hide grpmessage
+			setcvar ui_setupSection none
 		}
 		onEsc { CLOSE_SECTIONS ; close setup_menu ; open main }
 
@@ -89,10 +80,10 @@
 		ART(iconback,      "WOLFICONBACK",  140, 200,  360, 190)
 
 		// Sections, spread evenly over x 35..606
-		SECTION(controls,    "CONTROLS",     35,  71,  control_menu, hint_controls)
-		SECTION(system,      "SYSTEM",       209, 53,  system_menu,  hint_system)
-		SECTION(gameoptions, "GAME OPTIONS", 365, 100, options_menu, hint_gameoptions)
-		SECTION(mods,        "MODS",         568, 38,  mods_menu,    hint_mods)
+		SECTION(controls,    "CONTROLS",     35,  71,  control_menu)
+		SECTION(system,      "SYSTEM",       209, 53,  system_menu)
+		SECTION(gameoptions, "GAME OPTIONS", 365, 100, options_menu)
+		SECTION(mods,        "MODS",         568, 38,  mods_menu)
 
 		// BACK
 		itemDef {
@@ -109,15 +100,9 @@
 			forecolor .9 .9 .9 .9
 			visible 1
 			action { CLOSE_SECTIONS ; close setup_menu ; open main }
-			mouseenter { setitemcolor back forecolor .6 .6 .6 .6 ; show hint_back }
-			mouseexit { setitemcolor back forecolor .9 .9 .9 .9 ; hide hint_back }
+			mouseenter { setitemcolor back forecolor .6 .6 .6 .6 }
+			mouseexit { setitemcolor back forecolor .9 .9 .9 .9 }
 		}
-
-		HINT(hint_back,        "EXIT TO MAIN MENU")
-		HINT(hint_controls,    "Edit Game Controls")
-		HINT(hint_system,      "Edit System Settings")
-		HINT(hint_gameoptions, "Edit Game Options")
-		HINT(hint_mods,        "Browse and Load Mods")
 
 		// Fades the screen in when it opens.
 		itemDef {

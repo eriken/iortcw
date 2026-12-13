@@ -255,6 +255,7 @@ typedef struct itemDef_s {
 	int textStyle;                  // ( optional ) style, normal and shadowed are it for now
 	const char *text;               // display text
 	qboolean textSavegameInfo;      //----(SA)	added
+	int focusLostTime;              // hover highlight: -1 while focused, else when focus left (0 = faded out)
 	void *parent;                   // menu owner
 	qhandle_t asset;                // handle to asset
 	const char *mouseEnterText;     // mouse enter script

@@ -1,0 +1,87 @@
+// Mods panel opened from the main menu's options screen (setup.menu):
+// a list of installed mods and a Launch button.
+
+#include "ui/menudef.h"
+
+{
+	menuDef {
+		name "mods_menu"
+		visible 0
+		fullscreen 0
+		rect 100 125 443 340
+		focusColor 1 .75 0 1
+		style 1
+		border 1
+
+		onOpen {
+			setcvar ui_setupSection mods ;
+			setitemcolor fadebox backcolor 0 0 0 .1 ;
+			fadeout fadebox ;
+			uiScript loadMods
+		}
+		onEsc { close mods_menu ; close setup_menu ; open main }
+
+		itemDef {
+			name panel
+			rect 0 2 443 300
+			style WINDOW_STYLE_FILLED
+			border 1
+			bordercolor .5 .5 .5 .5
+			backcolor 0 0 0 .25
+			visible 1
+			decoration
+		}
+
+		// Installed mods; double-click one to launch it.
+		itemDef {
+			name modlist
+			type ITEM_TYPE_LISTBOX
+			rect 3 4 437 249
+			style WINDOW_STYLE_FILLED
+			border 1
+			bordercolor .5 .5 .5 .5
+			forecolor 1 1 1 1
+			backcolor .08 .25 .05 .15
+			outlinecolor .25 .45 .15 .2
+			elementwidth 120
+			elementheight 20
+			elementtype LISTBOX_TEXT
+			feeder FEEDER_MODS
+			textscale .25
+			textalign 1
+			textaligny -8
+			visible 1
+			doubleClick { uiScript RunMod }
+		}
+
+		itemDef {
+			name launch
+			type ITEM_TYPE_BUTTON
+			text "Launch"
+			rect 171.5 268 100 20
+			style WINDOW_STYLE_FILLED
+			border 1
+			bordercolor .1 .1 .1 .3
+			backcolor .3 .5 .2 .25
+			forecolor 1 1 1 1
+			textscale .3
+			textalign 1
+			textalignx 50
+			textaligny 14
+			visible 1
+			action { play "sound/misc/kcaction.wav" ; uiScript RunMod }
+		}
+
+		// Fades the panel in when it opens.
+		itemDef {
+			name fadebox
+			style WINDOW_STYLE_FILLED
+			background "ui/assets/fadebox.tga"
+			forecolor 0 0 0 1
+			backcolor 0 0 0 1
+			rect 0 0 640 480
+			visible 1
+			decoration
+		}
+	}
+}
