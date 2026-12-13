@@ -1,0 +1,134 @@
+// Options screen (main menu > OPTIONS): backdrop, the section buttons along
+// the top and BACK. Each section opens its own panel menu on top of this one.
+
+#include "ui/menudef.h"
+
+// A decorative shader drawn from the game's own art.
+#define ART(NAME, SHADER, X, Y, W, H) \
+	itemDef { \
+		name NAME \
+		style WINDOW_STYLE_SHADER \
+		background SHADER \
+		rect X Y W H \
+		visible 1 \
+		decoration \
+	}
+
+// Close whichever section panel is open.
+#define CLOSE_SECTIONS \
+	close control_menu ; \
+	close system_menu ; \
+	close options_menu ; \
+	close mods_menu
+
+// A section button along the top. W is the label width, so the clickable
+// area matches the text.
+#define SECTION(NAME, LABEL, X, W, MENU, HINT) \
+	itemDef { \
+		name NAME \
+		type ITEM_TYPE_BUTTON \
+		text LABEL \
+		rect X 90 W 14 \
+		textfont UI_FONT_NORMAL \
+		textstyle 6 \
+		textscale .25 \
+		textalign 0 \
+		textalignx 2 \
+		textaligny 12 \
+		forecolor .9 .9 .9 .9 \
+		visible 1 \
+		action { play "sound/misc/kcaction.wav" ; CLOSE_SECTIONS ; open MENU } \
+		mouseenter { show HINT } \
+		mouseexit { hide HINT } \
+	}
+
+// A hint in the bar at the bottom of the screen.
+#define HINT(NAME, TEXT) \
+	itemDef { \
+		name NAME \
+		group grpmessage \
+		rect 320 437 128 30 \
+		text TEXT \
+		textstyle 1 \
+		textscale .23 \
+		textalign 1 \
+		textaligny 25 \
+		forecolor 1 1 1 1 \
+		visible 0 \
+		decoration \
+	}
+
+{
+	menuDef {
+		name "setup_menu"
+		visible 0
+		fullscreen 1
+		rect 186 0 454 480
+		focusColor .9 .9 .9 1
+		style 1
+		border 1
+		soundloop ""
+
+		onOpen {
+			setitemcolor fadebox backcolor 0 0 0 1 ;
+			fadeout fadebox ;
+			hide grpmessage
+		}
+		onEsc { CLOSE_SECTIONS ; close setup_menu ; open main }
+
+		// Backdrop
+		ART(menu_select,   "menu_select",   0,   0,    640, 480)
+		ART(band2,         "band2",         360, 20,   128, 640)
+		ART(bands,         "bands",         0,   -480, 640, 1024)
+		ART(blackgrad_top, "BLACKGRAD",     0,   -4,   640, 132)
+		ART(blackgrad_bot, "BLACKGRAD",     0,   420,  640, -128)
+		ART(flame,         "fLAME",         210, 20,   220, 67)
+		ART(logo,          "WOLFFLAMELOGO", 200, -5,   240, 120)
+		ART(gold_left,     "gold_line",     0,   76,   226, 10)
+		ART(gold_right,    "gold_line",     414, 76,   230, 10)
+		ART(iconback,      "WOLFICONBACK",  140, 200,  360, 190)
+
+		// Sections, spread evenly over x 35..606
+		SECTION(controls,    "CONTROLS",     35,  71,  control_menu, hint_controls)
+		SECTION(system,      "SYSTEM",       209, 53,  system_menu,  hint_system)
+		SECTION(gameoptions, "GAME OPTIONS", 365, 100, options_menu, hint_gameoptions)
+		SECTION(mods,        "MODS",         568, 38,  mods_menu,    hint_mods)
+
+		// BACK
+		itemDef {
+			name back
+			type ITEM_TYPE_BUTTON
+			text "BACK"
+			rect 30 450 40 14
+			textfont UI_FONT_NORMAL
+			textstyle 6
+			textscale .23
+			textalign 0
+			textalignx 6
+			textaligny 12
+			forecolor .9 .9 .9 .9
+			visible 1
+			action { CLOSE_SECTIONS ; close setup_menu ; open main }
+			mouseenter { setitemcolor back forecolor .6 .6 .6 .6 ; show hint_back }
+			mouseexit { setitemcolor back forecolor .9 .9 .9 .9 ; hide hint_back }
+		}
+
+		HINT(hint_back,        "EXIT TO MAIN MENU")
+		HINT(hint_controls,    "Edit Game Controls")
+		HINT(hint_system,      "Edit System Settings")
+		HINT(hint_gameoptions, "Edit Game Options")
+		HINT(hint_mods,        "Browse and Load Mods")
+
+		// Fades the screen in when it opens.
+		itemDef {
+			name fadebox
+			style WINDOW_STYLE_FILLED
+			background "ui/assets/fadebox.tga"
+			forecolor 0 0 0 1
+			backcolor 0 0 0 1
+			rect 0 0 640 480
+			visible 1
+			decoration
+		}
+	}
+}

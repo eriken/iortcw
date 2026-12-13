@@ -65,9 +65,6 @@ void IN_MLookDown( void ) {
 
 void IN_MLookUp( void ) {
 	kb[KB_MLOOK].active = qfalse;
-	if ( !cl_freelook->integer ) {
-		IN_CenterView();
-	}
 }
 
 void IN_KeyDown( kbutton_t *b ) {
@@ -298,7 +295,6 @@ void IN_Notebook( void ) {
 cvar_t  *cl_yawspeed;
 cvar_t  *cl_pitchspeed;
 
-cvar_t  *cl_run;
 
 cvar_t  *cl_anglespeedkey;
 
@@ -344,11 +340,11 @@ void CL_KeyMove( usercmd_t *cmd ) {
 	// done
 
 	//
-	// adjust for speed key / running
+	// always run; the speed key (+speed) walks
 	// the walking flag is to keep animations consistant
 	// even during acceleration and develeration
 	//
-	if ( kb[KB_SPEED].active ^ cl_run->integer ) {
+	if ( !kb[KB_SPEED].active ) {
 		movespeed = 127;
 		cmd->buttons &= ~BUTTON_WALKING;
 	} else {
@@ -412,8 +408,8 @@ void CL_MouseEvent( int dx, int dy, int time ) {
 	} else if (Key_GetCatcher( ) & KEYCATCH_CGAME) {
 		VM_Call( cgvm, CG_MOUSE_EVENT, dx, dy );
 	} else {
-		cl.mouseDx[cl.mouseIndex] += dx;
-		cl.mouseDy[cl.mouseIndex] += dy;
+		cl.mouseDx += dx;
+		cl.mouseDy += dy;
 	}
 }
 
@@ -445,7 +441,7 @@ void CL_JoystickMove( usercmd_t *cmd ) {
 	float pitch   = j_pitch->value   * cl.joystickAxis[j_pitch_axis->integer];
 	float up      = j_up->value      * cl.joystickAxis[j_up_axis->integer];
 
-	if ( !( kb[KB_SPEED].active ^ cl_run->integer ) ) {
+	if ( kb[KB_SPEED].active ) {
 		cmd->buttons |= BUTTON_WALKING;
 	}
 
@@ -481,17 +477,12 @@ CL_MouseMove
 void CL_MouseMove(usercmd_t *cmd) {
 	float mx, my;
 
-	// allow mouse smoothing
-	if ( m_filter->integer ) {
-		mx = ( cl.mouseDx[0] + cl.mouseDx[1] ) * 0.5f;
-		my = ( cl.mouseDy[0] + cl.mouseDy[1] ) * 0.5f;
-	} else {
-		mx = cl.mouseDx[cl.mouseIndex];
-		my = cl.mouseDy[cl.mouseIndex];
-	}
-	cl.mouseIndex ^= 1;
-	cl.mouseDx[cl.mouseIndex] = 0;
-	cl.mouseDy[cl.mouseIndex] = 0;
+	// raw mouse movement since the last frame (no smoothing: averaging
+	// frames only adds latency with modern high-rate mice)
+	mx = cl.mouseDx;
+	my = cl.mouseDy;
+	cl.mouseDx = 0;
+	cl.mouseDy = 0;
 
 	if (mx == 0.0f && my == 0.0f)
 		return;
@@ -558,7 +549,8 @@ void CL_MouseMove(usercmd_t *cmd) {
 		cl.viewangles[YAW] -= m_yaw->value * mx;
 	}
 
-	if ( ( kb[KB_MLOOK].active || cl_freelook->integer ) && !kb[KB_STRAFE].active ) {
+	// free look is always on: the mouse aims up and down
+	if ( !kb[KB_STRAFE].active ) {
 		cl.viewangles[PITCH] += m_pitch->value * my;
 	} else {
 		cmd->forwardmove = ClampChar( cmd->forwardmove - m_forward->value * my );

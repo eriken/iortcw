@@ -126,8 +126,7 @@ typedef struct {
 
 	int parseEntitiesNum;           // index (not anded off) into cl_parse_entities[]
 
-	int mouseDx[2], mouseDy[2];         // added to by mouse events
-	int mouseIndex;
+	int mouseDx, mouseDy;               // added to by mouse events
 	int joystickAxis[MAX_JOYSTICK_AXIS];            // set by joystick events
 
 	// cgame communicates a few values to the client system
@@ -409,13 +408,11 @@ extern cvar_t  *cl_freezeDemo;
 
 extern cvar_t  *cl_yawspeed;
 extern cvar_t  *cl_pitchspeed;
-extern cvar_t  *cl_run;
 extern cvar_t  *cl_anglespeedkey;
 
 extern cvar_t  *cl_recoilPitch;     // RF
 
 extern cvar_t  *cl_sensitivity;
-extern cvar_t  *cl_freelook;
 
 extern cvar_t  *cl_mouseAccel;
 extern	cvar_t	*cl_mouseAccelOffset;
@@ -426,7 +423,6 @@ extern cvar_t  *m_pitch;
 extern cvar_t  *m_yaw;
 extern cvar_t  *m_forward;
 extern cvar_t  *m_side;
-extern cvar_t  *m_filter;
 
 extern	cvar_t	*j_pitch;
 extern	cvar_t	*j_yaw;

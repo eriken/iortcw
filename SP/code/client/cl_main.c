@@ -87,7 +87,6 @@ cvar_t	*cl_aviMotionJpeg;
 cvar_t  *cl_avidemo;
 cvar_t  *cl_forceavidemo;
 
-cvar_t  *cl_freelook;
 cvar_t  *cl_sensitivity;
 
 cvar_t  *cl_mouseAccel;
@@ -99,7 +98,6 @@ cvar_t  *m_pitch;
 cvar_t  *m_yaw;
 cvar_t  *m_forward;
 cvar_t  *m_side;
-cvar_t  *m_filter;
 
 cvar_t	*j_pitch;
 cvar_t	*j_yaw;
@@ -3683,10 +3681,8 @@ void CL_Init( void ) {
 	cl_maxpackets = Cvar_Get( "cl_maxpackets", "38", CVAR_ARCHIVE );
 	cl_packetdup = Cvar_Get( "cl_packetdup", "1", CVAR_ARCHIVE );
 
-	cl_run = Cvar_Get( "cl_run", "1", CVAR_ARCHIVE );
 	cl_sensitivity = Cvar_Get( "sensitivity", "5", CVAR_ARCHIVE );
 	cl_mouseAccel = Cvar_Get( "cl_mouseAccel", "0", CVAR_ARCHIVE );
-	cl_freelook = Cvar_Get( "cl_freelook", "1", CVAR_ARCHIVE );
 
 	// 0: legacy mouse acceleration
 	// 1: new implementation
@@ -3723,7 +3719,6 @@ void CL_Init( void ) {
 	m_yaw = Cvar_Get( "m_yaw", "0.022", CVAR_ARCHIVE );
 	m_forward = Cvar_Get( "m_forward", "0.25", CVAR_ARCHIVE );
 	m_side = Cvar_Get( "m_side", "0.25", CVAR_ARCHIVE );
-	m_filter = Cvar_Get( "m_filter", "0", CVAR_ARCHIVE );
 
 	j_pitch =        Cvar_Get ("j_pitch",        "0.022", CVAR_ARCHIVE);
 	j_yaw =          Cvar_Get ("j_yaw",          "-0.022", CVAR_ARCHIVE);

@@ -1138,6 +1138,16 @@ ifneq ($(BUILD_GAME_SO),0)
   endif
 endif
 
+# Game data written for this project (menus, default.cfg, ...) lives in
+# main/ and is installed loose next to the binaries. That directory is
+# fs_apppath, which is searched before the original game paks, so these
+# files replace the originals of the same name.
+ifneq ($(BUILD_CLIENT),0)
+  DATA_FILES = $(shell find $(BASEGAME) -type f ! -name '.*')
+  DATA_TARGETS = $(patsubst $(BASEGAME)/%,$(B)/$(BASEGAME)/%,$(DATA_FILES))
+  TARGETS += $(DATA_TARGETS)
+endif
+
 ifneq ($(BUILD_GAME_QVM),0)
   ifneq ($(BUILD_BASEGAME),0)
     TARGETS += \
@@ -2913,6 +2923,16 @@ OBJ = $(Q3OBJ) $(Q3ROBJ) $(Q3R2OBJ) $(Q3DOBJ) $(JPGOBJ) $(FTOBJ) \
   $(Q3GVMOBJ) $(Q3CGVMOBJ) $(Q3UIVMOBJ) 
 TOOLSOBJ = $(LBURGOBJ) $(Q3CPPOBJ) $(Q3RCCOBJ) $(Q3LCCOBJ) $(Q3ASMOBJ)
 STRINGOBJ = $(Q3R2STRINGOBJ)
+
+
+#############################################################################
+# GAME DATA (see DATA_FILES)
+#############################################################################
+
+$(DATA_TARGETS): $(B)/$(BASEGAME)/%: $(BASEGAME)/%
+	$(echo_cmd) "INSTALL $<"
+	@mkdir -p $(dir $@)
+	$(Q)cp $< $@
 
 
 copyfiles: release

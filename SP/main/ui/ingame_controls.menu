@@ -1,0 +1,24 @@
+// Controls panel opened from the in-game (ESC) menu.
+// The panel contents are shared with the main menu: see ui/controls.h.
+
+#include "ui/menudef.h"
+
+{
+	menuDef {
+		name "ingame_controls"
+		visible 0
+		fullscreen 0
+		outOfBoundsClick	// a click outside the panel closes it
+		rect 100 125 443 340
+		focusColor 1 .75 0 1
+		style 1
+		border 1
+
+		onOpen { hide grpControls ; show look ; uiScript loadControls }
+		onClose { uiScript saveControls }
+
+#define CTRL_PANEL_H 315
+#define CTRL_HELP_Y  290
+#include "ui/controls.h"
+	}
+}
